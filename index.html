@@ -52,9 +52,49 @@
 .side-toggle{display:none;align-items:center;gap:7px;border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;color:#14352f;margin-right:14px;white-space:nowrap}
 @media(min-width:761px){body.nav-collapsed .sidebar{display:none}body.nav-collapsed .side-toggle{display:inline-flex}body.nav-collapsed .topbar{align-items:center}}
 @media(min-width:761px) and (max-width:1050px){body.nav-collapsed .topbar{flex-direction:row;flex-wrap:wrap}}
+
+/* ===== Akun, login, peran ===== */
+body.locked .shell,body.locked #liveBadge{display:none}
+#loginRoot{position:fixed;inset:0;z-index:200;overflow:auto;background:#f1f5f3}
+#loginRoot:empty{display:none}
+.lg{min-height:100%;display:flex;flex-wrap:wrap}
+.lg-side{flex:1 1 420px;min-width:0;background:linear-gradient(150deg,#102925,#0a604c);color:#e6f3ee;padding:48px 52px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.lg-brand{display:flex;align-items:center;gap:14px}.lg-brand .ic{width:56px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;padding:3px;box-sizing:border-box}.lg-brand .ic img{width:100%;height:100%;object-fit:contain}
+.lg-brand b{display:block;font-size:19px;line-height:1.15;font-weight:800}.lg-brand small{display:block;font-size:11px;letter-spacing:1.3px;font-weight:700;color:#91b7ab;margin-top:5px}
+.lg-eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#a8e5d0}.lg-side h2{margin:12px 0;font-size:36px;line-height:1.12;letter-spacing:-1.2px}.lg-side p{margin:0;font-size:14px;line-height:1.65;color:#c6e6d9;max-width:460px}
+.lg-pills{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700}.lg-pills span{padding:6px 12px;border-radius:999px;background:#ffffff20;color:#d0f5e5}
+.lg-main{flex:1 1 460px;min-width:0;display:grid;place-items:center;padding:40px 32px}.lg-box{width:100%;max-width:420px;display:flex;flex-direction:column;gap:20px}
+.lg-box .logo{width:170px;height:auto;display:block}.lg-box h1{margin:0;font-size:26px;letter-spacing:-.6px}.lg-box .sub{margin:6px 0 0;font-size:14px;color:#4f655e;line-height:1.5}
+.lg-box form{display:flex;flex-direction:column;gap:16px}.lg-f{display:flex;flex-direction:column;gap:6px}.lg-f label{font-size:13px;font-weight:600}
+.lg-f input{padding:11px 12px;min-height:46px;border:1px solid #bccdc5;border-radius:10px;background:#fff;font:inherit}
+.lg-err{padding:11px 14px;border-radius:10px;background:#fbe4e4;border:1px solid #e3b5b5;color:#8f2323;font-size:13.5px;line-height:1.5}
+.lg-ok{padding:16px;border-radius:14px;background:#e3f4ec;border:1px solid #9fd5bd;font-size:14px;line-height:1.5}.lg-ok b{display:block;font-size:17px;margin-bottom:4px}
+.lg-btn{padding:13px 22px;border:0;border-radius:11px;background:#1b8f72;color:#fff;font-weight:700;min-height:48px;font-size:15px;cursor:pointer}.lg-btn:disabled{opacity:.6;cursor:wait}
+.lg-link{align-self:flex-start;padding:8px 0;min-height:44px;border:0;background:none;color:#0b7a5f;font-weight:700;font-size:13.5px;text-decoration:underline;cursor:pointer}
+.lg-foot{font-size:12px;color:#6f827b;line-height:1.55}
+.r-a,.r-m{display:none}
+body[data-role="admin"] .r-a{display:flex}body[data-role="manager"] .r-m{display:flex}
+body[data-role="manager"] [data-nav="input"],body[data-role="manager"] [data-action="new-consumption"],body[data-role="manager"] [data-action="new-kaizen"],body[data-role="manager"] [data-action="new-daily"],body[data-role="manager"] [data-action="daily-edit"],body[data-role="manager"] [data-action="daily-delete"],body[data-role="manager"] [data-action="edit-record"],body[data-role="manager"] [data-action="edit-kaizen"],body[data-role="manager"] [data-action="delete-kaizen"],body[data-role="manager"] [data-action="clear-consumption"]{display:none!important}
+.sidebar-user{margin:0 3px 12px;padding:11px 12px;border:1px solid #ffffff1f;border-radius:11px;background:#ffffff0d;font-size:12px;color:#cfe5dc}
+.sidebar-user[hidden]{display:none}.su-name{font-weight:800;color:#fff;font-size:13px}.su-sub{margin-top:2px;color:#a9c6bb;line-height:1.4}.su-role{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:99px;background:#ffffff1c;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#d0f5e5}
+.su-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.su-actions button{border:1px solid #ffffff2a;background:transparent;color:#d7ebe5;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:700;cursor:pointer}.su-actions button:hover{background:#ffffff18}
+.input-layout>#pjResult{align-self:start}.pj-badge{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px}
+.pj-Diajukan{background:#e3edf7;color:#1f4e79}.pj-Perlu-revisi{background:#fdf0d5;color:#7a5100}.pj-Disetujui{background:#e3f4ec;color:#14583f}.pj-Ditolak{background:#fbe4e4;color:#8f2323}
+.pj-card{padding:18px 20px;display:flex;flex-wrap:wrap;gap:14px 18px;justify-content:space-between;align-items:flex-start}.pj-card+.pj-card{margin-top:12px}
+.pj-main{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:6px}.pj-title{font-size:15px;font-weight:800}.pj-meta{font-size:12px;color:#5c726a;line-height:1.5}
+.pj-note{margin-top:4px;padding:10px 12px;border-radius:10px;background:#eef4f1;font-size:12.5px;line-height:1.5}
+.pj-num{flex:0 1 250px;background:#eef4f1;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55}.pj-num b{display:block;font-size:17px}
+.pj-actions{display:flex;flex-wrap:wrap;gap:9px;width:100%}
+.pj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.pj-grid .full{grid-column:1/-1}
+.pj-types{display:flex;flex-wrap:wrap;gap:8px}.pj-type{border:1px solid #bccdc5;background:#fff;border-radius:10px;min-height:42px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;color:#14352f}.pj-type.on{background:#0c9b74;border-color:#0c9b74;color:#fff}
+.pj-hint{font-size:12px;color:#5c726a;line-height:1.55}.pj-calc{background:#eef4f1;border:1px solid #d3e0da;border-radius:12px;padding:13px 15px;font-size:12.5px;line-height:1.65}
+.pj-warn{padding:12px 15px;border-radius:12px;background:#fff7e0;border:1px solid #ecd48f;font-size:13px;line-height:1.55}
+.acc-wrap{overflow-x:auto}.acc-row{display:grid;grid-template-columns:1.5fr 2fr .8fr .9fr 2.2fr;gap:12px;padding:11px 18px;border-top:1px solid #e8efeb;align-items:center;font-size:12.5px;min-width:820px}.acc-row.head{background:#f7faf8;border-top:0;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#7e9289}
+.acc-st{border:1px solid #bccdc5;background:#fff;border-radius:9px;padding:7px 12px;min-height:36px;font-weight:700;font-size:12px;cursor:pointer}.acc-st.on{background:#e3f4ec;border-color:#9fd5bd;color:#14583f}
+@media(max-width:760px){.lg-side{padding:28px 24px;gap:24px}.lg-side h2{font-size:27px}.pj-grid{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="shell">
 <script>try{if(localStorage.getItem('tjfiNavCollapsed')==='1')document.body.classList.add('nav-collapsed')}catch(e){}</script>
 <aside class="sidebar" id="sidebar">
@@ -69,11 +109,15 @@
     <button class="nav-item" data-nav="water"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2s-7 8.4-7 13a7 7 0 0 0 14 0c0-4.6-7-13-7-13Z"/></svg> Water &amp; Waste</button>
     <button class="nav-item" data-nav="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v7m0 4v7M2 8h4M2 17h4M11 12h10M11 18h7M11 6h9"/><path d="M7 8c1 1 2 2 2 4s-1 3-2 4"/></svg> Daily Gas &amp; Water <span class="tiny-nav-tag">NEW</span></button>
     <button class="nav-item" data-nav="kaizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6m-5 4h4m-7-8a7 7 0 1 1 10 0c-1 1-2 2-2 4H9c0-2-1-3-2-4Z"/></svg> Kaizen Tracker</button>
+    <button class="nav-item r-m" data-nav="pengajuan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg> Pengajuan Kaizen</button>
     <div class="nav-label" style="padding-top:24px">MANAGEMENT</div>
+    <button class="nav-item r-a" data-nav="persetujuan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg> Persetujuan Kaizen <span class="tiny-nav-tag" id="pjBadge" hidden></span></button>
+    <button class="nav-item r-a" data-nav="akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Akun Manager <span class="tiny-nav-tag" id="accBadge" hidden></span></button>
     <button class="nav-item" data-nav="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/></svg> Input Data</button>
     <button class="nav-item" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15.5l1.1 1.8-2.2 2.2-1.8-1.1a8 8 0 0 1-2.1.9l-.5 2.1h-3.1l-.5-2.1a8 8 0 0 1-2.1-.9l-1.8 1.1-2.2-2.2 1.1-1.8a8 8 0 0 1-.9-2.1L2.3 13v-3l2.1-.5a8 8 0 0 1 .9-2.1L4.2 5.6l2.2-2.2 1.8 1.1a8 8 0 0 1 2.1-.9l.5-2.1h3.1l.5 2.1a8 8 0 0 1 2.1.9l1.8-1.1 2.2 2.2-1.1 1.8a8 8 0 0 1 .9 2.1l2.1.5v3l-2.1.5a8 8 0 0 1-.9 2.1Z"/></svg> Pengaturan</button>
   </nav>
   <div class="nav-spacer"></div>
+  <div class="sidebar-user" id="sideUser" hidden><div class="su-name" id="suName"></div><div class="su-sub" id="suSub"></div><span class="su-role" id="suRole"></span><div class="su-actions"><button type="button" data-pj="pw">Ganti kata sandi</button><button type="button" data-pj="logout">Keluar</button></div></div>
   <button class="side-hide" data-action="toggle-side" aria-label="Sembunyikan bilah sisi">« Sembunyikan bilah sisi</button>
   <div class="sidebar-foot"><b><span class="foot-dot"></span> Data Aktual</b><p id="srcFoot">Memuat data dari Google Sheet…</p></div>
 </aside>
@@ -90,14 +134,14 @@
   <header class="topbar"><button class="side-toggle" data-action="toggle-side" aria-label="Tampilkan bilah sisi">☰ Tampilkan bilah sisi</button><div class="head-copy"><h1 class="page-title" id="topTitle">Overview</h1><p class="page-subtitle" id="topDesc">CO₂e · Energy · Water · Waste · Kaizen</p></div><div class="mobile-head"><button class="mobile-toggle" data-action="mobile-menu" aria-label="Buka navigasi">☰</button><strong id="mobileTitle">Overview</strong></div><div class="filters"><select id="plantFilter" class="filter" aria-label="Filter plant"></select><select id="yearFilter" class="filter" aria-label="Filter tahun"></select><select id="monthFilter" class="filter" aria-label="Hingga bulan"></select></div></header>
   <section class="content" id="view"></section>
 </main>
-</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div><div id="loginRoot"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const KEY='tjforge-environment-prototype-v2-plant-dept-daily';
 const MONTHS=['Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des','Jan','Feb','Mar']; // tahun fiskal April–Maret (indeks 1..12)
 const COLORS=['#10a77f','#548ab6','#e9a251','#c96969'];
 const TYPES={electricity:{label:'Listrik',unit:'kWh'},gas:{label:'Gas alam',unit:'m³'},diesel:{label:'Solar / Diesel',unit:'liter'},gasoline:{label:'Bensin',unit:'liter'},direct:{label:'CO₂e langsung',unit:'ton CO₂e'}};
-const PAGES={overview:['Overview','Ringkasan performa lingkungan PT TJForge Indonesia'],energy:['Energy & CO₂e','Konsumsi energi dan perhitungan emisi'],water:['Water & Waste','Monitoring industrial water dan limbah'],daily:['Daily Gas & Water','Pencatatan meter harian dan deteksi indikasi kebocoran'],kaizen:['Kaizen Tracker','Aktivitas perbaikan dan pengurangan CO₂e'],input:['Input Data','Input data ke Google Sheet dan informasi sumber data'],settings:['Pengaturan','Faktor emisi, target, plant, dan departemen']};
+const PAGES={overview:['Overview','Ringkasan performa lingkungan PT TJForge Indonesia'],energy:['Energy & CO₂e','Konsumsi energi dan perhitungan emisi'],water:['Water & Waste','Monitoring industrial water dan limbah'],daily:['Daily Gas & Water','Pencatatan meter harian dan deteksi indikasi kebocoran'],kaizen:['Kaizen Tracker','Aktivitas perbaikan dan pengurangan CO₂e'],pengajuan:['Pengajuan Kaizen','Ajukan aktivitas Kaizen dan pantau statusnya'],persetujuan:['Persetujuan Kaizen','Tinjau pengajuan Kaizen dari manager'],akun:['Akun Manager','Kelola akun, kata sandi sementara, dan permintaan reset'],input:['Input Data','Input data ke Google Sheet dan informasi sumber data'],settings:['Pengaturan','Faktor emisi, target, plant, dan departemen']};
 const ico={bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 13h7l-1 9 10-12h-8l1-8Z"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l7 7 4-4 7 7"/><path d="M16 16h5v-5"/></svg>',leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 4C11 4 5 8 5 15a5 5 0 0 0 5 5c7 0 10-6 10-16Z"/><path d="M4 21c2-6 6-9 11-12"/></svg>',water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2s-7 8.6-7 13a7 7 0 0 0 14 0C19 10.6 12 2 12 2Z"/></svg>',waste:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg>',recycle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 2-4h5l3 5M16 3l1 5-5 1M20 11l2 4-3 5h-6m6 0-4-4 1-4M10 20H5l-3-5 3-5M2 15l5-1 3 4"/></svg>',plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>'};
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d}).format(Number(v)||0);
@@ -3853,7 +3897,7 @@ function donut(s){const f=db.settings.factors,parts=[s.electricity*f.electricity
 function kpi(label,value,unit,foot,icon='leaf',color=''){return `<div class="card kpi"><div class="kpi-top"><div class="kpi-label">${label}</div><div class="kpi-icon ${color}">${ico[icon]}</div></div><div class="kpi-value">${value}<span class="kpi-unit">${unit}</span></div><div class="kpi-foot">${foot}</div></div>`}
 function header(title,subtitle,extra=''){return `<div class="toolbar"><div><h3 class="card-heading">${title}</h3><p class="card-note">${subtitle}</p></div>${extra}</div>`}
 function empty(msg='Belum ada data'){return `<div class="empty"><strong>${h(msg)}</strong>Data belum tersedia di Google Sheet.</div>`}
-function navTo(page){ui.page=page;document.getElementById('sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'instant'})}
+function navTo(page){if(SESSION&&!pageAllowed(page))page='overview';ui.page=page;pageEnter(page);document.getElementById('sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'instant'})}
 function pageIntro(title,sub,actions=''){return `<div class="page-intro"><div><h2>${title}</h2><p>${sub}</p></div><div class="tag-row">${actions}</div></div>`}
 function noticeCoverage(stats){return stats.expected&&stats.coverage<100?`<div class="notice">⚠ Kelengkapan input ${fmt(stats.coverage,0)}% (${stats.rows.length}/${stats.expected} plant-bulan). Perbandingan target dapat menjadi tidak representatif saat data belum lengkap.</div>`:''}
 function plantTable(){const ps=selectedPlants();const rows=ps.map(p=>{const rec=recordsNow().filter(r=>r.plantId===p.id),s=sums(rec),b=baselinePair(rec),pct=reductionPct(s.kg,b);return{p,s,pct,count:rec.length}}).sort((a,b)=>b.s.kg-a.s.kg);return rows.length?`<div class="table-shell"><table><thead><tr><th>Plant</th><th>Emisi YTD</th><th>Reduksi vs baseline</th><th>Industrial water</th><th>Insinerasi</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td><div class="plant-name">${h(r.p.name)}</div><div class="plant-sub">${h(r.p.code)} · ${r.count} bulan tercatat</div></td><td><b>${fmt(kgToTon(r.s.kg),1)}</b> ton</td><td><b class="${r.pct===null?'neutral':r.pct>=0?'positive':'negative'}">${r.pct===null?'—':(r.pct>=0?'↓ ':'↑ ')+fmt(Math.abs(r.pct),1)+'%'}</b></td><td>${nf(r.s.water)} m³</td><td>${fmt(kgToTon(r.s.b3),2)} ton</td><td><button class="linkish" data-action="filter-plant" data-id="${h(r.p.id)}">Lihat plant →</button></td></tr>`).join('')}</tbody></table></div>`:empty('Belum ada plant')}
@@ -4076,7 +4120,8 @@ function exportDailyCSV(){const arr=[...dailyScope()].reverse(),header=['Tanggal
 function renderFilters(){if(ui.plant!=='all'&&!db.plants.some(p=>p.id===ui.plant))ui.plant='all';document.getElementById('plantFilter').innerHTML='<option value="all">Semua Plant</option>'+plantOptions(ui.plant);document.getElementById('plantFilter').value=ui.plant;
  const years=[...new Set([...db.records.map(r=>Number(r.period.slice(0,4))),ui.year])].sort((a,b)=>b-a);document.getElementById('yearFilter').innerHTML=years.map(y=>`<option ${ui.year===y?'selected':''} value="${y}">FY${y}</option>`).join('');
  document.getElementById('monthFilter').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}" ${ui.month===i+1?'selected':''}>s.d. ${m}</option>`).join('')}
-function render(){document.getElementById('topTitle').textContent=PAGES[ui.page][0];document.getElementById('mobileTitle').textContent=PAGES[ui.page][0];document.getElementById('topDesc').textContent=PAGES[ui.page][1];document.querySelectorAll('.nav-item[data-nav]').forEach(el=>{el.classList.toggle('active',el.dataset.nav===ui.page);el.setAttribute('aria-current',el.dataset.nav===ui.page?'page':'false')});renderFilters();document.getElementById('view').innerHTML=({overview,energy,water,daily,kaizen,input,settings})[ui.page]()}
+function applyRoleView(){if(isMgr()&&ui.page==='settings'){const v=document.getElementById('view');v.querySelectorAll('input,select,textarea,button').forEach(e=>{e.disabled=true});v.insertAdjacentHTML('afterbegin','<div class="notice notice-green">Mode hanya baca: akun manager dapat melihat pengaturan, tetapi tidak dapat mengubahnya.</div>')}}
+function render(){if(SESSION&&!pageAllowed(ui.page))ui.page='overview';document.getElementById('topTitle').textContent=PAGES[ui.page][0];document.getElementById('mobileTitle').textContent=PAGES[ui.page][0];document.getElementById('topDesc').textContent=PAGES[ui.page][1];document.querySelectorAll('.nav-item[data-nav]').forEach(el=>{el.classList.toggle('active',el.dataset.nav===ui.page);el.setAttribute('aria-current',el.dataset.nav===ui.page?'page':'false')});renderFilters();document.getElementById('view').innerHTML=({overview,energy,water,daily,kaizen,input,settings,pengajuan,persetujuan,akun})[ui.page]();applyRoleView()}
 function entryNum(id){const e=document.getElementById(id);return e?Math.max(0,sv(e.value)):0}
 function updateRecordPreview(){if(!document.getElementById('recordTotal'))return;let total=0;for(const type of ['electricity','gas','diesel','gasoline']){const kg=entryNum(type)*sv(db.settings.factors[type]);document.getElementById('e-'+type).textContent=`${nf(kg,1)} kg`;total+=kg}document.getElementById('recordTotal').innerHTML=`${fmt(kgToTon(total),2)} <span>ton CO₂e</span>`}
 function kaizenPreviewData(){const t=document.getElementById('kType')?.value||'electricity',amount=entryNum('kAmount'),f=t==='direct'?1000:sv(db.settings.factors[t]);return {t,amount,f,monthly:t==='direct'?amount:amount*f/1000}}
@@ -4088,7 +4133,7 @@ function makeCSV(rows){return '\ufeff'+rows.map(row=>row.map(csvCell).join(','))
 function download(content,filename,mime){const b=new Blob([content],{type:mime});const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function exportCSV(){const r=recordsNow().sort((a,b)=>a.period.localeCompare(b.period));const rows=[['Periode','Plant','Listrik (kWh)','Gas alam (m3)','Solar (L)','Bensin (L)','Industrial water (m3)','Limbah insinerasi (kg)','Valuable waste (dijual) (kg)','CO2e (ton)'],...r.map(x=>[x.period,plantName(x.plantId),x.electricity,x.gas,x.diesel,x.gasoline,x.water,x.b3,x.economic,kgToTon(emission(x)).toFixed(4)])];download(makeCSV(rows),`tjforge_environment_${ui.year}_${ui.plant}.csv`,'text/csv;charset=utf-8');toast('CSV konsumsi dan lingkungan dibuat.')}
 function exportKaizen(){const ks=relevantKaizens();const rows=[['Plant','Departemen','Aktivitas','Kategori','Mulai','Selesai','Status','Basis','Besaran input per bulan','Saving ton CO2e per bulan','Realisasi YTD (ton)','Kumulatif (ton)','Catatan'],...ks.map(k=>{const z=kaizenStats(k);return[plantName(k.plantId),k.department||'',k.title,k.category,k.start,k.end,k.status,k.type,k.amount,k.monthlySavingTon.toFixed(5),z.ytd.toFixed(5),z.lifetime.toFixed(5),k.notes]})];download(makeCSV(rows),`tjforge_kaizen_${ui.year}_${ui.plant}.csv`,'text/csv;charset=utf-8');toast('CSV Kaizen dibuat.')}
-function action(name,el){switch(name){case'toggle-side':{const c=document.body.classList.toggle('nav-collapsed');try{localStorage.setItem('tjfiNavCollapsed',c?'1':'0')}catch(e){}break}case'mobile-menu':document.getElementById('sidebar').classList.toggle('open');break;
+function action(name,el){if(blockedWrite(name))return;switch(name){case'toggle-side':{const c=document.body.classList.toggle('nav-collapsed');try{localStorage.setItem('tjfiNavCollapsed',c?'1':'0')}catch(e){}break}case'mobile-menu':document.getElementById('sidebar').classList.toggle('open');break;
  case'new-consumption':ui.tab='consumption';ui.entryPlant=ui.plant==='all'?(db.plants[0]?.id||''):ui.plant;ui.entryPeriod=ym(ui.year,ui.month);navTo('input');break;
  case'clear-consumption':ui.entryPeriod=ym(ui.year,ui.month);ui.entryPlant=ui.plant==='all'?(db.plants[0]?.id||''):ui.plant;render();toast('Pilih plant dan bulan yang belum berisi data untuk input baru.');break;
  case'new-kaizen':ui.tab='kaizen';ui.editingKaizen=null;navTo('input');break;
@@ -4158,17 +4203,17 @@ function addPending(t,row){PENDING[t].push({t:Date.now(),row})}
 function mergePending(src){const now=Date.now();const fns={mon:kMon,day:kDay,kz:kKz};for(const t of ['mon','day','kz']){PENDING[t]=PENDING[t].filter(p=>now-p.t<PEND_MS);for(const p of PENDING[t])upsertBy(src[t],fns[t],p.row)}}
 async function sendToSheet(payload){
  const url=writeUrl();if(!url)throw new Error('Alamat Apps Script belum diatur.');
- const pc=(document.getElementById('fPass')?.value||passcode()).trim();if(!pc)throw new Error('Kode akses wajib diisi.');
- const r=await fetch(url,{method:'POST',body:JSON.stringify({...payload,passcode:pc})});
+ const tok=isAdmin()?SESSION.token:'';const pc=(document.getElementById('fPass')?.value||passcode()).trim();if(!pc&&!tok)throw new Error('Kode akses wajib diisi.');
+ const r=await fetch(url,{method:'POST',body:JSON.stringify({...payload,passcode:pc,token:tok})});
  let j;try{j=await r.json()}catch(e){throw new Error('Respons server tidak terbaca (HTTP '+r.status+').')}
- if(!j.ok)throw new Error(j.error||'Gagal menyimpan.');
- try{localStorage.setItem(PKEY,pc)}catch(e){}
+ if(!j.ok){if(tok&&j.error==='Kode akses salah.'){logout('Sesi berakhir. Silakan masuk lagi.');throw new Error('Sesi berakhir. Silakan masuk lagi.')}throw new Error(j.error||'Gagal menyimpan.')}
+ if(pc)try{localStorage.setItem(PKEY,pc)}catch(e){}
  return j;
 }
 const MITEMS=[['electricity','Electricity','Listrik (kWh)','ENERGI'],['gas','PGN Gas','Gas alam PGN (m³) · hanya Plant 1'],['diesel','Solar','Solar (liter)'],['water','Supplied Water (Industrial Water)','Industrial water / supplied (m³)','AIR'],['discharge','Discharge Water (Sewage)','Discharge water / sewage (m³)'],['b3','Incineration without heat recovery','Limbah insinerasi (ton)','LIMBAH & PRODUKSI'],['economic','Valuable waste, sold materials','Valuable waste dijual (ton)'],['prod','Produksi','Produksi (ton)']];
 const plantLabel=id=>db.plants.find(p=>p.id===id)?.name||'Plant 1';
 function lastVal(list,pred){const r=(LAST?LAST[list]:[]).find(pred);return r?String(r.qty).replace(',','.'):''}
-function passField(){return `<div class="field full"><label for="fPass">Kode akses *</label><input id="fPass" type="password" autocomplete="off" required placeholder="Kode akses dari admin" value="${h(passcode())}"></div>`}
+function passField(){if(isAdmin())return '';return `<div class="field full"><label for="fPass">Kode akses *</label><input id="fPass" type="password" autocomplete="off" required placeholder="Kode akses dari admin" value="${h(passcode())}"></div>`}
 function fyOptions(cur){const ys=[...new Set([...db.records.map(r=>+r.period.slice(0,4)),ui.year,ui.year+1])].sort((a,b)=>b-a);return ys.map(y=>`<option value="${y}" ${y===cur?'selected':''}>FY${y}</option>`).join('')}
 function setupCard(){return `<section class="card card-pad"><h3 class="card-heading">Aktifkan input ke Google Sheet</h3><p class="card-note" style="line-height:1.7">Sekali saja oleh admin. Setelah aktif, semua orang yang punya kode akses bisa mengisi data dari halaman ini.</p>
  <ol style="line-height:1.9;margin:14px 0 0 18px;font-size:14px"><li>Buka <a href="${SHEET_EDIT}" target="_blank" rel="noopener"><b>Google Sheet</b></a> → menu <b>Extensions → Apps Script</b>.</li><li>Tempel isi file <b>Code.gs</b>, ganti nilai <code>PASSCODE</code>, lalu Save.</li><li><b>Deploy → New deployment → Web app</b>: Execute as <b>Me</b>, Who has access <b>Anyone</b> → Deploy, lalu izinkan akses.</li><li>Salin <b>Web app URL</b> (berakhiran <code>/exec</code>) dan tempel di bawah.</li></ol>
@@ -4301,7 +4346,273 @@ async function loadLive(manual){
  }
  setBadge();render();
 }
-render();
+
+/* ===================== AKUN, LOGIN, PERAN, PENGAJUAN KAIZEN ===================== */
+const SESS_KEY='tjfi-session-v1';
+let SESSION=null,KZ_MINE=null,KZ_ALL=null,USERS=null,TEMP_NOTICE=null;
+const isAdmin=()=>!!SESSION&&SESSION.role==='admin',isMgr=()=>!!SESSION&&SESSION.role==='manager';
+function sessLoad(){try{const s=JSON.parse(localStorage.getItem(SESS_KEY));if(s&&s.token&&s.exp>Date.now())return s}catch(e){}return null}
+function sessSave(){try{SESSION?localStorage.setItem(SESS_KEY,JSON.stringify(SESSION)):localStorage.removeItem(SESS_KEY)}catch(e){}}
+async function api(action,payload,auth=true){
+ const url=writeUrl();if(!url)throw new Error('Alamat Apps Script belum diatur.');
+ const body={action,...payload};if(auth&&SESSION)body.token=SESSION.token;
+ let r;try{r=await fetch(url,{method:'POST',body:JSON.stringify(body)})}catch(e){throw new Error('Tidak dapat terhubung ke server. Periksa koneksi Anda.')}
+ let j;try{j=await r.json()}catch(e){throw new Error('Respons server tidak terbaca (HTTP '+r.status+').')}
+ if(!j.ok){
+  if(j.error==='Kode akses salah.'||j.error==='Aksi tidak dikenal.')throw new Error('Server akun belum diperbarui. Hubungi admin HSE.');
+  if(j.code==='auth'&&SESSION)logout('Sesi berakhir. Silakan masuk lagi.');
+  throw new Error(j.error||'Permintaan gagal.');
+ }
+ return j;
+}
+function pageAllowed(p){
+ if(!SESSION)return false;
+ if(p==='input'||p==='persetujuan'||p==='akun')return isAdmin();
+ if(p==='pengajuan')return isMgr();
+ return true;
+}
+const WRITE_ACTIONS=new Set(['new-consumption','clear-consumption','new-kaizen','new-daily','daily-edit','daily-delete','edit-record','edit-kaizen','delete-kaizen','delete-plant','import-json','reset-demo','save-url']);
+function blockedWrite(name){if(isMgr()&&WRITE_ACTIONS.has(name)){toast('Akun manager hanya dapat melihat data.');return true}return false}
+
+/* ---------- Layar login ---------- */
+const LG={screen:'login',user:'',forced:false,memo:'',busy:false,cancel:false};
+function lgImgs(){return {ic:document.querySelector('.brand-icon img')?.src||'',logo:document.querySelector('.corporate-logo')?.src||''}}
+function lgShow(screen,opts={}){
+ Object.assign(LG,{screen,err:'',busy:false,cancel:!!opts.cancel});
+ if(opts.user!==undefined)LG.user=opts.user;
+ const {ic,logo}=lgImgs();
+ const fld=(id,label,type,val='',ac='off')=>`<div class="lg-f"><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" value="${h(val)}" required></div>`;
+ const err=`<div class="lg-err" id="lgErr" role="alert" hidden></div>`;
+ let body='';
+ if(screen==='login')body=`<form id="lgLogin" novalidate><div><h1>Masuk ke dashboard</h1><p class="sub">Gunakan akun yang diberikan admin HSE.</p></div>${fld('lgUser','Nama pengguna (nama lengkap)','text',LG.user,'username')}${fld('lgPass','Kata sandi','password','','current-password')}${err}<button class="lg-btn" type="submit">Masuk</button><button class="lg-link" type="button" data-lg="forgot">Lupa kata sandi?</button></form>`;
+ else if(screen==='change')body=`<form id="lgChange" novalidate><div><h1>${LG.forced?'Buat kata sandi baru':'Ganti kata sandi'}</h1><p class="sub">${LG.forced?'Anda masuk dengan kata sandi sementara. Ganti sekarang untuk melanjutkan.':'Masukkan kata sandi saat ini dan kata sandi baru.'}</p></div>${LG.forced?'':fld('lgOld','Kata sandi saat ini','password','','current-password')}${fld('lgNew','Kata sandi baru (minimal 8 karakter)','password','','new-password')}${fld('lgNew2','Ulangi kata sandi baru','password','','new-password')}${err}<button class="lg-btn" type="submit">Simpan</button>${LG.cancel?'<button class="lg-link" type="button" data-lg="cancel">Batal</button>':'<button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>'}</form>`;
+ else if(screen==='forgot')body=`<form id="lgForgot" novalidate><div><h1>Lupa kata sandi</h1><p class="sub">Masukkan nama pengguna. Permintaan reset dikirim ke admin HSE, yang akan menerbitkan kata sandi sementara.</p></div>${fld('lgUser','Nama pengguna (nama lengkap)','text',LG.user,'username')}${err}<button class="lg-btn" type="submit">Kirim permintaan reset</button><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button></form>`;
+ else if(screen==='sent')body=`<div><div class="lg-ok"><b>Permintaan terkirim</b>Admin HSE akan menerbitkan kata sandi sementara. Hubungi HSE bila belum menerimanya.</div></div><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>`;
+ document.getElementById('loginRoot').innerHTML=`<div class="lg"><div class="lg-side"><div class="lg-brand"><div class="ic"><img src="${ic}" alt="Ikon Environmental Dashboard"></div><div><b>Environmental<br>Dashboard</b><small>PT TJFORGE INDONESIA</small></div></div><div><div class="lg-eyebrow">SUSTAINABILITY PERFORMANCE MONITOR</div><h2>One view. Every plant. Measurable environmental impact.</h2><p>Pantau emisi, pemakaian sumber daya, timbulan limbah, dan hasil Kaizen dalam satu ruang kerja.</p></div><div class="lg-pills"><span>2 plant</span><span>Data langsung dari Google Sheet</span></div></div><div class="lg-main"><div class="lg-box"><img class="logo" src="${logo}" alt="Logo PT TJForge Indonesia">${body}<div class="lg-foot">Manager dapat melihat dashboard dan mengajukan Kaizen. Perubahan data utama hanya dilakukan admin.</div></div></div></div>`;
+ setTimeout(()=>document.querySelector('#loginRoot input')?.focus(),30);
+}
+function lgErr(m){const e=document.getElementById('lgErr');if(e){e.textContent=m;e.hidden=!m}}
+function lgBusy(b){LG.busy=b;const x=document.querySelector('#loginRoot .lg-btn');if(x)x.disabled=b}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-lg]');if(!b)return;e.preventDefault();
+ const v=b.dataset.lg;
+ if(v==='cancel'){document.getElementById('loginRoot').innerHTML='';return}
+ if(v==='forgot')LG.user=document.getElementById('lgUser')?.value||LG.user;
+ lgShow(v,{user:LG.user});
+});
+document.addEventListener('submit',async e=>{
+ const id=e.target.id;if(!['lgLogin','lgChange','lgForgot'].includes(id))return;
+ e.preventDefault();if(LG.busy)return;lgErr('');
+ try{
+  if(id==='lgLogin'){
+   const user=document.getElementById('lgUser').value.trim(),pw=document.getElementById('lgPass').value;
+   if(!user||!pw)return lgErr('Nama pengguna dan kata sandi wajib diisi.');
+   lgBusy(true);LG.user=user;
+   const j=await api('login',{user,password:pw},false);
+   if(j.must_change){SESSION={token:j.token,exp:j.exp,name:j.name,role:j.role,dept:j.dept,plant:j.plant,mc:true};LG.forced=true;LG.memo=pw;lgShow('change',{user});}
+   else{LG.memo='';startSession({token:j.token,exp:j.exp,name:j.name,role:j.role,dept:j.dept,plant:j.plant})}
+  }else if(id==='lgChange'){
+   const o=LG.forced?LG.memo:document.getElementById('lgOld').value,n=document.getElementById('lgNew').value,n2=document.getElementById('lgNew2').value;
+   if(!o)return lgErr('Kata sandi saat ini wajib diisi.');
+   if(n.length<8)return lgErr('Kata sandi baru minimal 8 karakter.');
+   if(n!==n2)return lgErr('Pengulangan kata sandi tidak sama.');
+   lgBusy(true);
+   const j=await api('changePassword',{oldPassword:o,newPassword:n});
+   LG.forced=false;LG.memo='';
+   startSession({token:j.token,exp:j.exp,name:j.name,role:j.role,dept:j.dept,plant:j.plant});toast('Kata sandi diperbarui.');
+  }else if(id==='lgForgot'){
+   const user=document.getElementById('lgUser').value.trim();if(!user)return lgErr('Nama pengguna wajib diisi.');
+   lgBusy(true);await api('requestReset',{user},false);lgShow('sent');
+  }
+ }catch(err){lgBusy(false);lgErr(err.message)}
+});
+function startSession(S){
+ SESSION=S;sessSave();document.body.dataset.role=S.role;document.body.classList.remove('locked');
+ document.getElementById('loginRoot').innerHTML='';
+ const u=document.getElementById('sideUser');u.hidden=false;
+ document.getElementById('suName').textContent=S.name;
+ document.getElementById('suSub').textContent=S.role==='admin'?'Admin · HSE':S.dept+' · Plant '+S.plant;
+ document.getElementById('suRole').textContent=S.role==='admin'?'AKSES PENUH':'MANAGER · HANYA BACA';
+ ui.page='overview';KZ_MINE=null;KZ_ALL=null;USERS=null;TEMP_NOTICE=null;ui.pj=null;
+ if(S.role==='admin')loadAllKz(true);
+ render();setBadge();
+}
+function logout(msg){
+ SESSION=null;sessSave();KZ_MINE=null;KZ_ALL=null;USERS=null;LG.forced=false;LG.memo='';
+ document.body.dataset.role='';document.body.classList.add('locked');document.getElementById('sideUser').hidden=true;
+ lgShow('login');if(msg)lgErr(msg);
+}
+setInterval(()=>{if(SESSION&&SESSION.exp<Date.now())logout('Sesi berakhir. Silakan masuk lagi.')},60000);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-pj]');if(!a)return;e.preventDefault();pjAction(a.dataset.pj,a);
+});
+
+/* ---------- Data pengajuan ---------- */
+async function loadMine(){try{KZ_MINE=(await api('myKaizen',{})).items}catch(e){KZ_MINE=[];toast('Gagal memuat pengajuan: '+e.message)}if(ui.page==='pengajuan')render()}
+async function loadAllKz(quiet){try{KZ_ALL=(await api('listKaizen',{})).items}catch(e){KZ_ALL=[];if(!quiet)toast('Gagal memuat pengajuan: '+e.message)}updatePjBadge();if(ui.page==='persetujuan')render()}
+async function loadUsers(){try{USERS=(await api('listUsers',{})).users}catch(e){USERS=[];toast('Gagal memuat akun: '+e.message)}updatePjBadge();if(ui.page==='akun')render()}
+function updatePjBadge(){const b=document.getElementById('pjBadge');if(!b)return;const n=(KZ_ALL||[]).filter(x=>x.status==='Diajukan').length,r=(USERS||[]).filter(x=>x.reset_requested).length;b.hidden=!n;b.textContent=n;const c=document.getElementById('accBadge');if(c){c.hidden=!r;c.textContent=r}}
+function pageEnter(p){if(p==='pengajuan'&&KZ_MINE===null)loadMine();if(p==='persetujuan')loadAllKz();if(p==='akun')loadUsers()}
+
+/* ---------- Kalkulator penghematan ---------- */
+const PJ_T={listrik:{label:'Listrik',unit:'kWh',fk:'electricity',co2:true,methods:['daya','clamp','lampu','prod','prodclamp','direct']},gas:{label:'Gas PGN',unit:'m³',fk:'gas',co2:true,methods:['laju','direct']},solar:{label:'Solar',unit:'liter',fk:'diesel',co2:true,methods:['laju','direct']},air:{label:'Air',unit:'m³',co2:false,methods:['laju','direct']},limbah:{label:'Limbah',unit:'ton',co2:false,methods:['direct']}};
+const PJ_M={daya:'Daya × jam operasi (motor, pompa, mesin)',clamp:'Ukur arus dengan clamp meter (1 / 3 fasa)',lampu:'Ganti lampu (jumlah × watt)',prod:'Output naik (tambahan pcs × kWh per pcs)',prodclamp:'Output naik, kWh per pcs dari clamp meter',laju:'Laju pemakaian × jam operasi',direct:'Input langsung (sudah punya angka per bulan)'};
+const PJ_DEF={daya:{v1:'15',v2:'8',h:'20',d:'25'},clamp:{v1:'50',v2:'30',ph:'3',vt:'380',cp:'0.85',h:'20',d:'25'},lampu:{v1:'250',v2:'100',n:'40',h:'12',d:'30'},prod:{v1:'68',v2:'77',sh:'1',kp:'9.21',d:'20'},prodclamp:{v1:'68',v2:'77',sh:'1',ph:'3',vt:'380',ia:'45',cp:'0.85',pj:'250',d:'20'},laju:{v1:'6',v2:'4',h:'16',d:'25'},direct:{before:'',after:''}};
+const PJ_HINT={daya:'Daya (kW) dari name plate atau pengukuran. Untuk inverter, isi daya rata-rata sebelum dan sesudah.',clamp:'Ukur arus (A) saat mesin berproduksi normal, sebelum dan sesudah Kaizen, lalu isi tegangan dan cos φ dari panel atau name plate. 3 fasa: √3 × V × I × cos φ. 1 fasa: V × I × cos φ.',lampu:'Isi watt per lampu sebelum dan sesudah diganti, misalnya mercury 250 W menjadi LED 100 W.',prod:'Output yang naik dengan mesin yang sama dianggap menghemat listrik per pcs. Listrik per pcs = kWh meter mesin ÷ output.',prodclamp:'Ukur tegangan, arus, dan cos φ mesin saat produksi normal, lalu catat output (pcs/jam) pada saat yang sama. Listrik per pcs = daya ÷ pcs/jam. Ambil rata-rata beberapa kali pengukuran.',laju:'Laju pemakaian per jam dari flow meter atau catatan operasi, sebelum dan sesudah Kaizen.',direct:'Isi langsung bila Anda sudah punya angka sebelum dan sesudah per bulan.'};
+const PJ_CATS=['Install Inverter','NC Program Modification','Saving Mode Timer On','Additional Fan Panel','LED Lamp','Productivity Up','PIR Sensor','Lainnya'];
+function pjPlants(){const p=String(SESSION?.plant||'');return p==='1 & 2'?['Plant 1','Plant 2']:['Plant '+p]}
+function pjTypes(){return Object.keys(PJ_T).filter(t=>t!=='gas'||pjPlants().includes('Plant 1'))}
+function pjFresh(type='listrik',method='daya'){const pl=pjPlants();return {type,method,title:'',cat:'Install Inverter',line:'',plant:pl[0],status:'Rencana',start:ym(new Date().getFullYear(),new Date().getMonth()+1),...PJ_DEF[method]}}
+function pjState(){if(!ui.pj)ui.pj={tab:'mine',editId:null,f:pjFresh()};return ui.pj}
+function pjFields(type,method){
+ const t=PJ_T[type],u=t.unit;
+ const F={daya:[['v1','Daya sebelum (kW)'],['v2','Daya sesudah (kW)'],['h','Jam operasi per hari'],['d','Hari operasi per bulan']],
+ clamp:[['v1','Arus sebelum (A)'],['v2','Arus sesudah (A)'],['ph','Jenis listrik','sel'],['vt','Tegangan (V)'],['cp','Faktor daya (cos φ)'],['h','Jam operasi per hari'],['d','Hari operasi per bulan']],
+ lampu:[['v1','Daya lampu sebelum (watt)'],['v2','Daya lampu sesudah (watt)'],['n','Jumlah lampu (unit)'],['h','Jam nyala per hari'],['d','Hari per bulan']],
+ prod:[['v1','Output sebelum (pcs/shift)'],['v2','Output sesudah (pcs/shift)'],['sh','Jumlah shift per hari'],['kp','Listrik mesin per pcs (kWh/pcs)'],['d','Hari operasi per bulan']],
+ prodclamp:[['v1','Output sebelum (pcs/shift)'],['v2','Output sesudah (pcs/shift)'],['sh','Jumlah shift per hari'],['ph','Jenis listrik','sel'],['vt','Tegangan saat diukur (V)'],['ia','Arus mesin saat diukur (A)'],['cp','Faktor daya (cos φ)'],['pj','Output saat diukur (pcs/jam)'],['d','Hari operasi per bulan']],
+ laju:[['v1','Laju sebelum ('+u+'/jam)'],['v2','Laju sesudah ('+u+'/jam)'],['h','Jam operasi per hari'],['d','Hari operasi per bulan']],
+ direct:[['before','Sebelum Kaizen ('+u+'/bulan)'],['after','Sesudah Kaizen ('+u+'/bulan)']]};
+ return F[method];
+}
+function pjCalc(f){
+ const t=PJ_T[f.type],x=k=>{const v=parseFloat(f[k]);return Number.isFinite(v)?v:0},n=(v,d)=>nf(v,d);
+ const lines=[];let sv=0;const m=f.method;
+ if(m==='direct')sv=Math.max(0,x('before')-x('after'));
+ else if(m==='daya'||m==='laju'){const ru=m==='daya'?'kW':t.unit+'/jam',b=x('v1')*x('h')*x('d'),a=x('v2')*x('h')*x('d');sv=Math.max(0,b-a);
+  lines.push(`Sebelum: ${n(x('v1'),2)} ${ru} × ${n(x('h'),1)} jam × ${n(x('d'),0)} hari = ${n(b,1)} ${t.unit}`);lines.push(`Sesudah: ${n(x('v2'),2)} ${ru} × ${n(x('h'),1)} jam × ${n(x('d'),0)} hari = ${n(a,1)} ${t.unit}`)}
+ else if(m==='clamp'){const pf=f.ph==='1'?1:Math.sqrt(3),pt=f.ph==='1'?'':'√3 × ',k=pf*x('vt')*x('cp')/1000,k1=k*x('v1'),k2=k*x('v2'),b=k1*x('h')*x('d'),a=k2*x('h')*x('d');sv=Math.max(0,b-a);
+  lines.push(`Daya sebelum: ${pt}${n(x('vt'),0)} V × ${n(x('v1'),1)} A × ${n(x('cp'),2)} ÷ 1.000 = ${n(k1,2)} kW`);lines.push(`Daya sesudah: ${pt}${n(x('vt'),0)} V × ${n(x('v2'),1)} A × ${n(x('cp'),2)} ÷ 1.000 = ${n(k2,2)} kW`);
+  lines.push(`Energi sebelum: ${n(k1,2)} kW × ${n(x('h'),1)} jam × ${n(x('d'),0)} hari = ${n(b,1)} kWh`);lines.push(`Energi sesudah: ${n(k2,2)} kW × ${n(x('h'),1)} jam × ${n(x('d'),0)} hari = ${n(a,1)} kWh`)}
+ else if(m==='lampu'){const b=x('n')*x('v1')*x('h')*x('d')/1000,a=x('n')*x('v2')*x('h')*x('d')/1000;sv=Math.max(0,b-a);
+  lines.push(`Sebelum: ${n(x('n'),0)} lampu × ${n(x('v1'),1)} W × ${n(x('h'),1)} jam × ${n(x('d'),0)} hari ÷ 1.000 = ${n(b,1)} kWh`);lines.push(`Sesudah: ${n(x('n'),0)} lampu × ${n(x('v2'),1)} W × ${n(x('h'),1)} jam × ${n(x('d'),0)} hari ÷ 1.000 = ${n(a,1)} kWh`)}
+ else if(m==='prod'){const pcs=Math.max(0,(x('v2')-x('v1'))*x('sh')*x('d'));sv=pcs*x('kp');
+  lines.push(`Tambahan output: (${n(x('v2'),0)} − ${n(x('v1'),0)}) pcs/shift × ${n(x('sh'),0)} shift × ${n(x('d'),0)} hari = ${n(pcs,0)} pcs/bulan`);lines.push(`Listrik setara: ${n(pcs,0)} pcs × ${n(x('kp'),2)} kWh/pcs = ${n(sv,1)} kWh/bulan`)}
+ else if(m==='prodclamp'){const pf=f.ph==='1'?1:Math.sqrt(3),pt=f.ph==='1'?'':'√3 × ',kw=pf*x('vt')*x('ia')*x('cp')/1000,kpp=x('pj')>0?kw/x('pj'):0,pcs=Math.max(0,(x('v2')-x('v1'))*x('sh')*x('d'));sv=pcs*kpp;
+  lines.push(`Daya mesin: ${pt}${n(x('vt'),0)} V × ${n(x('ia'),1)} A × ${n(x('cp'),2)} ÷ 1.000 = ${n(kw,2)} kW`);lines.push(`Listrik per pcs: ${n(kw,2)} kW ÷ ${n(x('pj'),0)} pcs/jam = ${n(kpp,3)} kWh/pcs`);
+  lines.push(`Tambahan output: (${n(x('v2'),0)} − ${n(x('v1'),0)}) pcs/shift × ${n(x('sh'),0)} shift × ${n(x('d'),0)} hari = ${n(pcs,0)} pcs/bulan`);lines.push(`Listrik setara: ${n(pcs,0)} pcs × ${n(kpp,3)} kWh/pcs = ${n(sv,1)} kWh/bulan`)}
+ const fac=t.co2?sv_(db.settings.factors[t.fk]):0,ton=t.co2?sv*fac/1000:0;
+ return {sv,lines,unit:t.unit,ton,fac,co2:t.co2};
+}
+const sv_=v=>Number(v)||0;
+function pjResultHtml(f){
+ const c=pjCalc(f);
+ return `<small>Penghematan per bulan</small><div class="preview-value">${nf(c.sv,2)} <span>${h(c.unit)}</span></div>${c.co2?`<div class="preview-row"><span>CO₂e per bulan</span><strong>${nf(c.ton,2)} ton</strong></div><div class="preview-row"><span>CO₂e per tahun</span><strong>${nf(c.ton*12,2)} ton</strong></div><div class="preview-row"><span>Rumus</span><strong>${nf(c.sv,2)} ${h(c.unit)} × ${nf(c.fac,4)} ÷ 1.000</strong></div>`:`<div class="preview-row"><span>Catatan</span><strong>Air dan limbah dicatat dalam satuan aslinya</strong></div>`}`;
+}
+function pjCalcHtml(f){const c=pjCalc(f);return c.lines.length?`<b>Perhitungan otomatis</b><br>${c.lines.map(h).join('<br>')}`:''}
+function pjRefresh(){const s=pjState();const r=document.getElementById('pjResult'),k=document.getElementById('pjCalc');if(r)r.innerHTML=pjResultHtml(s.f);if(k){const t=pjCalcHtml(s.f);k.innerHTML=t;k.hidden=!t}}
+
+/* ---------- Halaman: Pengajuan Kaizen (manager) ---------- */
+const pjBadge=st=>`<span class="pj-badge pj-${h(String(st).replace(/ /g,'-'))}">${h(st)}</span>`;
+function pjNum(it){const co=it.co2_ton;return `<div class="pj-num"><span>Penghematan per bulan</span><b>${nf(it.saving,2)} ${h(it.unit)}</b>${it.item==='Electricity'||it.item==='PGN Gas'||it.item==='Solar'?`<span style="color:#14583f;font-weight:700">${nf(co,2)} ton CO₂e/bulan</span>`:'<span>Tidak dihitung CO₂e</span>'}</div>`}
+function pengajuan(){
+ const s=pjState();
+ const tabs=`<div class="tabs"><button class="tab ${s.tab==='mine'?'active':''}" data-pj="tab" data-tab="mine">Pengajuan Saya</button><button class="tab ${s.tab==='form'?'active':''}" data-pj="tab" data-tab="form">${s.editId?'Ajukan Ulang '+h(s.editId):'Ajukan Kaizen'}</button></div>`;
+ return pageIntro('Pengajuan Kaizen','Ajukan aktivitas Kaizen dan pantau statusnya. Pengajuan akan ditinjau sebelum tampil di Kaizen Tracker.')+tabs+(s.tab==='form'?pjForm():pjMine());
+}
+function pjMine(){
+ if(KZ_MINE===null)return `<section class="card card-pad"><div class="empty"><strong>Memuat pengajuan…</strong></div></section>`;
+ if(!KZ_MINE.length)return `<section class="card card-pad"><div class="empty"><strong>Belum ada pengajuan</strong>Klik tab “Ajukan Kaizen” untuk membuat pengajuan pertama.</div></section>`;
+ return KZ_MINE.map(it=>`<section class="card pj-card"><div class="pj-main"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pj-meta"><b>${h(it.kaizen_id||it.id)}</b></span>${pjBadge(it.status)}${it.resubmits?`<span class="pj-meta">Diajukan ulang ke-${it.resubmits}</span>`:''}</div><div class="pj-title">${h(it.title)}</div><div class="pj-meta">${h(it.plant)} · ${h(it.category||'-')} · ${it.work_status==='Rencana'?'Rencana mulai':'Mulai berjalan'} ${h(it.start_month)} FY${h(it.start_fy)}</div>${it.note?`<div class="pj-note"><b>Catatan reviewer:</b> ${h(it.note)}</div>`:''}</div>${pjNum(it)}${it.status==='Perlu revisi'||it.status==='Ditolak'?`<div class="pj-actions"><button class="btn btn-primary" data-pj="resubmit" data-id="${h(it.id)}">Ajukan ulang</button></div>`:''}</section>`).join('');
+}
+function pjInput(f,[k,label,kind]){
+ if(kind==='sel')return `<div class="field"><label for="pj_${k}">${label}</label><select id="pj_${k}"><option value="3" ${f[k]!=='1'?'selected':''}>3 fasa</option><option value="1" ${f[k]==='1'?'selected':''}>1 fasa</option></select></div>`;
+ return `<div class="field"><label for="pj_${k}">${label}</label><input id="pj_${k}" type="number" min="0" step="any" value="${h(f[k]??'')}"></div>`;
+}
+function pjForm(){
+ const s=pjState(),f=s.f,t=PJ_T[f.type];
+ if(!pjTypes().includes(f.type)){s.f=pjFresh();return pjForm()}
+ const types=pjTypes().map(k=>`<button type="button" class="pj-type ${f.type===k?'on':''}" data-pj="type" data-v="${k}" aria-pressed="${f.type===k}">${PJ_T[k].label}</button>`).join('');
+ const fld=(id,label,inner)=>`<div class="field"><label for="${id}">${label}</label>${inner}</div>`;
+ const opt=(arr,cur)=>arr.map(v=>`<option ${v===cur?'selected':''}>${h(v)}</option>`).join('');
+ const pl=pjPlants(),plantSel=PJ_T[f.type]&&f.type==='gas'?['Plant 1']:pl;
+ if(!plantSel.includes(f.plant))f.plant=plantSel[0];
+ return `<div class="input-layout"><section class="card card-pad"><form id="pjForm" novalidate>
+ <div class="form-section-label" style="margin-bottom:8px">JENIS PENGHEMATAN</div><div class="pj-types">${types}</div>
+ <div class="pj-grid" style="margin-top:18px">
+ <div class="field full"><label for="pj_title">Judul aktivitas Kaizen *</label><input id="pj_title" type="text" maxlength="150" value="${h(f.title)}" placeholder="Contoh: Install inverter pada motor pompa hidrolik"></div>
+ ${fld('pj_cat','Kelompok aktivitas',`<select id="pj_cat">${opt(PJ_CATS,f.cat)}</select>`)}
+ ${fld('pj_line','Line / area',`<input id="pj_line" type="text" maxlength="80" value="${h(f.line)}">`)}
+ ${fld('pj_plant','Plant',`<select id="pj_plant">${opt(plantSel,f.plant)}</select>`)}
+ ${fld('pj_dept','Departemen (otomatis dari akun)',`<input id="pj_dept" type="text" value="${h(SESSION.dept)}" readonly>`)}
+ ${fld('pj_status','Status',`<select id="pj_status">${opt(['Rencana','Selesai'],f.status)}</select>`)}
+ ${fld('pj_start',f.status==='Rencana'?'Rencana mulai (bulan)':'Mulai berjalan (bulan)',`<input id="pj_start" type="month" value="${h(f.start)}">`)}
+ </div>
+ <div class="divider"></div><div class="form-section-label" style="margin-bottom:10px">CARA MENGHITUNG PENGHEMATAN</div>
+ <div class="pj-grid"><div class="field full"><label for="pj_method">Metode perhitungan</label><select id="pj_method">${t.methods.map(m=>`<option value="${m}" ${m===f.method?'selected':''}>${h(PJ_M[m])}</option>`).join('')}</select></div>
+ <div class="field full pj-hint">${h(PJ_HINT[f.method])}</div>
+ ${pjFields(f.type,f.method).map(x=>pjInput(f,x)).join('')}</div>
+ <div class="pj-calc" id="pjCalc" style="margin-top:14px" ${pjCalcHtml(f)?'':'hidden'}>${pjCalcHtml(f)}</div>
+ <div class="form-actions"><button class="btn btn-primary" type="submit" id="pjSubmit">Submit</button><button class="btn" type="button" data-pj="reset">Kosongkan form</button></div>
+ </form></section>
+ <aside class="preview-panel" id="pjResult" aria-live="polite">${pjResultHtml(f)}</aside></div>`;
+}
+const PJ_IDS=['title','cat','line','plant','status','start','method','v1','v2','h','d','n','sh','kp','vt','cp','ia','pj','ph','before','after'];
+function pjAction(a,el){
+ const s=pjState();
+ if(a==='tab'){s.tab=el.dataset.tab;if(s.tab==='mine'){s.editId=null;loadMine()}render();return}
+ if(a==='type'){const type=el.dataset.v,method=PJ_T[type].methods[0],keep={title:s.f.title,cat:s.f.cat,line:s.f.line,plant:s.f.plant,status:s.f.status,start:s.f.start};s.f={...pjFresh(type,method),...keep};render();return}
+ if(a==='reset'){s.editId=null;s.f=pjFresh();render();return}
+ if(a==='resubmit'){const it=(KZ_MINE||[]).find(x=>x.id===el.dataset.id);if(!it)return;s.editId=it.id;s.f={...pjFresh(it.kind||'listrik'),...it.inputs};s.tab='form';render();window.scrollTo(0,0);return}
+ if(a==='decide')return pjDecide(el.dataset.id,el.dataset.d);
+ if(a==='logout')return logout();
+ if(a==='pw')return (LG.forced=false,lgShow('change',{cancel:true}));
+ if(a==='acc-active')return accToggle(el.dataset.name,el.dataset.on==='1');
+ if(a==='acc-temp')return accTemp(el.dataset.name);
+ if(a==='acc-dismiss'){TEMP_NOTICE=null;render()}
+}
+document.addEventListener('input',e=>{const id=e.target.id||'';if(!id.startsWith('pj_')||!ui.pj)return;const k=id.slice(3);if(!PJ_IDS.includes(k))return;ui.pj.f[k]=e.target.value;if(k==='title'||k==='line'||k==='cat'||k==='start'||k==='plant')return;pjRefresh()});
+document.addEventListener('change',e=>{const id=e.target.id||'';if(!id.startsWith('pj_')||!ui.pj)return;const k=id.slice(3);if(!PJ_IDS.includes(k))return;const f=ui.pj.f;f[k]=e.target.value;
+ if(k==='method'){const keep={type:f.type,title:f.title,cat:f.cat,line:f.line,plant:f.plant,status:f.status,start:f.start};ui.pj.f={...keep,method:e.target.value,...PJ_DEF[e.target.value]};render();return}
+ if(k==='status'){render();return}
+ pjRefresh()});
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='pjForm')return;e.preventDefault();
+ const s=pjState(),f=s.f,c=pjCalc(f),btn=document.getElementById('pjSubmit');
+ if(!f.title.trim())return toast('Judul aktivitas wajib diisi.');
+ if(!/^\d{4}-\d{2}$/.test(f.start||''))return toast('Pilih bulan mulai.');
+ if(!(c.sv>0))return toast('Penghematan harus lebih dari 0. Periksa angka sebelum dan sesudah.');
+ const y=+f.start.slice(0,4),m=+f.start.slice(5,7),fy=m>=4?y:y-1,mon=MONTHS[m>=4?m-4:m+8];
+ const row={id:s.editId||'',kind:f.type,title:f.title.trim(),category:f.cat,line:f.line,plant:f.plant,work_status:f.status,start_fy:fy,start_month:mon,method:f.method,inputs:{...f},saving:Math.round(c.sv*1e4)/1e4};
+ btn.disabled=true;btn.textContent='Mengirim…';
+ try{const j=await api('submitKaizen',{row});toast('Pengajuan terkirim ('+j.id+'). Menunggu tinjauan.');s.editId=null;s.f=pjFresh();s.tab='mine';KZ_MINE=null;pageEnter('pengajuan');render()}
+ catch(err){toast('Gagal mengirim: '+err.message);btn.disabled=false;btn.textContent='Submit'}
+});
+
+/* ---------- Halaman: Persetujuan Kaizen (admin) ---------- */
+function persetujuan(){
+ if(KZ_ALL===null)return pageIntro('Persetujuan Kaizen','Tinjau pengajuan Kaizen dari manager.')+`<section class="card card-pad"><div class="empty"><strong>Memuat pengajuan…</strong></div></section>`;
+ const q=KZ_ALL.filter(x=>x.status==='Diajukan'),hist=KZ_ALL.filter(x=>x.status!=='Diajukan');
+ const det=it=>`<details><summary class="pj-meta" style="cursor:pointer">Lihat rincian perhitungan</summary><div class="pj-calc" style="margin-top:8px">${h(PJ_M[it.method]||it.method)}<br>${Object.entries(it.inputs||{}).filter(([k])=>!['type','method','title','cat','line','plant','status','start'].includes(k)&&it.inputs[k]!=='').map(([k,v])=>h(k)+' = '+h(v)).join(' · ')}<br>${h(it.work_status)} · ${h(it.start_month)} FY${h(it.start_fy)}</div></details>`;
+ return pageIntro('Persetujuan Kaizen','Setelah disetujui, aktivitas masuk ke tab Kaizen di Google Sheet dan tampil di Kaizen Tracker.')+
+ (q.length?q.map(it=>`<section class="card pj-card"><div class="pj-main"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pj-meta"><b>${h(it.id)}</b></span>${pjBadge(it.status)}${it.resubmits?`<span class="pj-meta">Diajukan ulang ke-${it.resubmits}</span>`:''}</div><div class="pj-title">${h(it.title)}</div><div class="pj-meta">${h(it.owner)} · ${h(it.dept)} · ${h(it.plant)} · ${h(it.category||'-')}</div>${det(it)}</div>${pjNum(it)}<div class="pj-actions"><button class="btn btn-primary" data-pj="decide" data-d="approve" data-id="${h(it.id)}">Setujui</button><button class="btn" data-pj="decide" data-d="revise" data-id="${h(it.id)}">Minta revisi</button><button class="btn btn-danger" data-pj="decide" data-d="reject" data-id="${h(it.id)}">Tolak</button></div></section>`).join(''):`<section class="card card-pad"><div class="empty"><strong>Antrean kosong</strong>Semua pengajuan sudah ditinjau.</div></section>`)+
+ (hist.length?`<h3 class="card-heading" style="margin:22px 0 10px">Sudah ditinjau</h3>`+hist.map(it=>`<section class="card pj-card"><div class="pj-main"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="pj-meta"><b>${h(it.kaizen_id||it.id)}</b></span>${pjBadge(it.status)}</div><div class="pj-title">${h(it.title)}</div><div class="pj-meta">${h(it.owner)} · ${h(it.dept)} · ${h(it.plant)}${it.reviewer?' · ditinjau oleh '+h(it.reviewer):''}</div>${it.note?`<div class="pj-note">${h(it.note)}</div>`:''}</div>${pjNum(it)}</section>`).join(''):'');
+}
+async function pjDecide(id,d){
+ let note='';
+ if(d!=='approve'){note=(prompt(d==='revise'?'Catatan revisi untuk pengusul (wajib):':'Alasan penolakan (wajib):',d==='revise'?'Mohon lengkapi data pengukuran sebelum dan sesudah.':'')||'').trim();if(!note)return toast('Catatan wajib diisi.')}
+ else if(!confirm('Setujui pengajuan ini? Aktivitas akan masuk ke Kaizen Tracker.'))return;
+ try{const j=await api('decideKaizen',{id,decision:d,note});
+  if(j.kaizen_row){addPending('kz',{...j.kaizen_row});const src=LAST||{mon:[],day:[],kz:[]};mergePending(src);applyData(src,false)}
+  toast(d==='approve'?'Disetujui sebagai '+j.kaizen_id+'.':d==='revise'?'Diminta revisi.':'Ditolak.');await loadAllKz()}
+ catch(err){toast('Gagal: '+err.message)}
+}
+
+/* ---------- Halaman: Akun Manager (admin) ---------- */
+function akun(){
+ const head=pageIntro('Akun Manager','Admin menerbitkan kata sandi sementara; manager wajib menggantinya saat masuk pertama kali. Akun baru dapat ditambahkan di sheet Users pada spreadsheet akun privat.');
+ if(USERS===null)return head+`<section class="card card-pad"><div class="empty"><strong>Memuat akun…</strong></div></section>`;
+ const notice=TEMP_NOTICE?`<div class="pj-warn" style="margin-bottom:14px"><b>Kata sandi sementara untuk ${h(TEMP_NOTICE.name)}:</b> <code style="font-size:15px;font-weight:800">${h(TEMP_NOTICE.pw)}</code><br>Sampaikan langsung kepada yang bersangkutan. Kata sandi ini tidak akan ditampilkan lagi. <button class="btn small" data-pj="acc-dismiss" style="margin-left:8px">Tutup</button></div>`:'';
+ const st=u=>!u.has_password?'Belum ada kata sandi':u.must_change?'Menunggu diganti':'Aktif';
+ return head+notice+`<section class="card"><div class="acc-wrap"><div class="acc-row head"><span>NAMA</span><span>DEPARTEMEN</span><span>PLANT</span><span>AKUN</span><span>KATA SANDI</span></div>`+USERS.map(u=>`<div class="acc-row"><span><b>${h(u.name)}</b>${u.role==='admin'?' <span class="chip">Admin</span>':''}<br><span class="pj-meta">${u.last_login?'Terakhir masuk '+h(u.last_login):'Belum pernah masuk'}</span></span><span>${h(u.dept)}</span><span>${h(u.plant)}</span><span><button class="acc-st ${u.active?'on':''}" data-pj="acc-active" data-name="${h(u.name)}" data-on="${u.active?0:1}" ${u.role==='admin'?'disabled':''}>${u.active?'Aktif':'Nonaktif'}</button></span><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="pj-meta">${st(u)}</span>${u.reset_requested?'<span class="pj-badge pj-Perlu-revisi">Meminta reset</span>':''}${u.role==="admin"?"":`<button class="btn small" data-pj="acc-temp" data-name="${h(u.name)}">Buat kata sandi sementara</button>`}</span></div>`).join('')+`</div></section>`;
+}
+async function accToggle(name,on){try{await api('setActive',{name,active:on});toast(on?'Akun diaktifkan.':'Akun dinonaktifkan.');await loadUsers()}catch(e){toast('Gagal: '+e.message)}}
+async function accTemp(name){
+ if(!confirm('Buat kata sandi sementara untuk '+name+'? Kata sandi lama tidak berlaku lagi.'))return;
+ try{const j=await api('issueTemp',{name});TEMP_NOTICE={name:j.name,pw:j.temp_password};await loadUsers()}catch(e){toast('Gagal: '+e.message)}
+}
+
+{const s0=sessLoad();if(s0)startSession(s0);else lgShow('login')}
 setBadge();
 loadLive(false);
 </script>
