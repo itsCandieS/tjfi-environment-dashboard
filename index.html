@@ -70,6 +70,9 @@ body.locked .shell,body.locked #liveBadge{display:none}
 .lg-err{padding:11px 14px;border-radius:10px;background:#fbe4e4;border:1px solid #e3b5b5;color:#8f2323;font-size:13.5px;line-height:1.5}
 .lg-ok{padding:16px;border-radius:14px;background:#e3f4ec;border:1px solid #9fd5bd;font-size:14px;line-height:1.5}.lg-ok b{display:block;font-size:17px;margin-bottom:4px}
 .lg-btn{padding:13px 22px;border:0;border-radius:11px;background:#1b8f72;color:#fff;font-weight:700;min-height:48px;font-size:15px;cursor:pointer}.lg-btn:disabled{opacity:.6;cursor:wait}
+.lg-pw{position:relative}.lg-pw input{padding-right:48px;width:100%;box-sizing:border-box}
+.lg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:#5c7a70;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lg-eye:hover{background:#e6f3ee;color:#1b8f72}.lg-eye:focus-visible{outline:2px solid #1b8f72;outline-offset:1px}.lg-eye[aria-pressed=true]{color:#1b8f72}
 .busy{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#102925e6;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#eafff5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
 .busy.on{opacity:1;visibility:visible;pointer-events:auto}
 .busy-scene{width:230px;height:161px;overflow:visible}
@@ -4405,7 +4408,8 @@ function lgShow(screen,opts={}){
  Object.assign(LG,{screen,err:'',busy:false,cancel:!!opts.cancel});
  if(opts.user!==undefined)LG.user=opts.user;
  const {ic,logo}=lgImgs();
- const fld=(id,label,type,val='',ac='off')=>`<div class="lg-f"><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" value="${h(val)}" required></div>`;
+ const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const fld=(id,label,type,val='',ac='off')=>`<div class="lg-f"><label for="${id}">${label}</label>${type==='password'?`<div class="lg-pw"><input id="${id}" type="password" autocomplete="${ac}" value="${h(val)}" required><button class="lg-eye" type="button" data-eye="${id}" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">${EYE}</button></div>`:`<input id="${id}" type="${type}" autocomplete="${ac}" value="${h(val)}" required>`}</div>`;
  const err=`<div class="lg-err" id="lgErr" role="alert" hidden></div>`;
  let body='';
  if(screen==='login')body=`<form id="lgLogin" novalidate><div><h1>Masuk ke dashboard</h1><p class="sub">Gunakan akun yang diberikan admin HSE.</p></div>${fld('lgUser','Nama pengguna (nama lengkap)','text',LG.user,'username')}${fld('lgPass','Kata sandi','password','','current-password')}${err}<button class="lg-btn" type="submit">Masuk</button><button class="lg-link" type="button" data-lg="forgot">Lupa kata sandi?</button></form>`;
@@ -4414,6 +4418,12 @@ function lgShow(screen,opts={}){
  else if(screen==='sent')body=`<div><div class="lg-ok"><b>Permintaan terkirim</b>Admin HSE akan menerbitkan kata sandi sementara. Hubungi HSE bila belum menerimanya.</div></div><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>`;
  document.getElementById('loginRoot').innerHTML=`<div class="lg"><div class="lg-side"><div class="lg-brand"><div class="ic"><img src="${ic}" alt="Ikon Environmental Dashboard"></div><div><b>Environmental<br>Dashboard</b><small>PT TJFORGE INDONESIA</small></div></div><div><div class="lg-eyebrow">SUSTAINABILITY PERFORMANCE MONITOR</div><h2>One view. Every plant. Measurable environmental impact.</h2><p>Pantau emisi, pemakaian sumber daya, timbulan limbah, dan hasil Kaizen dalam satu ruang kerja.</p></div><div class="lg-pills"><span>2 plant</span><span>Data langsung dari Google Sheet</span></div></div><div class="lg-main"><div class="lg-box"><img class="logo" src="${logo}" alt="Logo PT TJForge Indonesia">${body}<div class="lg-foot">Manager dapat melihat dashboard dan mengajukan Kaizen. Perubahan data utama hanya dilakukan admin.</div></div></div></div>`;
  setTimeout(()=>document.querySelector('#loginRoot input')?.focus(),30);
+ document.querySelectorAll('#loginRoot .lg-eye').forEach(b=>b.addEventListener('click',()=>{
+  const i=document.getElementById(b.dataset.eye);if(!i)return;const show=i.type==='password';
+  i.type=show?'text':'password';b.setAttribute('aria-pressed',show);
+  const t=show?'Sembunyikan kata sandi':'Tampilkan kata sandi';b.setAttribute('aria-label',t);b.title=t;
+  b.innerHTML=show?EYE.replace('<circle cx="12" cy="12" r="3"/>','<path d="M3 3l18 18"/>'):EYE;i.focus();
+ }));
 }
 function lgErr(m){const e=document.getElementById('lgErr');if(e){e.textContent=m;e.hidden=!m}}
 function lgBusy(b){LG.busy=b;const x=document.querySelector('#loginRoot .lg-btn');if(x)x.disabled=b}
