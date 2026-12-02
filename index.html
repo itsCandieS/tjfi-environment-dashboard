@@ -71,6 +71,37 @@ body.locked .shell,body.locked #liveBadge{display:none}
 .lg-ok{padding:16px;border-radius:14px;background:#e3f4ec;border:1px solid #9fd5bd;font-size:14px;line-height:1.5}.lg-ok b{display:block;font-size:17px;margin-bottom:4px}
 .lg-btn{padding:13px 22px;border:0;border-radius:11px;background:#1b8f72;color:#fff;font-weight:700;min-height:48px;font-size:15px;cursor:pointer}.lg-btn:disabled{opacity:.6;cursor:wait}
 .lg-pw{position:relative}.lg-pw input{padding-right:48px;width:100%;box-sizing:border-box}
+.lg-side{position:relative;overflow:hidden;background:#0b2a25}
+.lg-side>*{position:relative;z-index:2}
+.lg-bg{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden}
+.lg-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:lgdrift 16s ease-in-out infinite alternate}
+.lg-bg i:nth-child(1){width:520px;height:520px;left:-140px;top:-120px;background:#0f8a63}
+.lg-bg i:nth-child(2){width:460px;height:460px;right:-160px;bottom:-140px;background:#0b6f8f;animation-delay:-5s}
+.lg-bg i:nth-child(3){width:300px;height:300px;left:38%;top:42%;background:#2fb26f;opacity:.28;animation-delay:-9s}
+.lg-bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff22 1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:linear-gradient(160deg,#000 0,transparent 75%);mask-image:linear-gradient(160deg,#000 0,transparent 75%)}
+@keyframes lgdrift{to{transform:translate(70px,50px) scale(1.12)}}
+.lg-side h2 em{font-style:normal;background:linear-gradient(90deg,#7df0b8,#58d4ef);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lg-scene{display:grid;place-items:center;margin:26px 0 4px;width:min(100%,360px);aspect-ratio:1.5;border-radius:26px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2b;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 24px 60px #03150f55}
+.lg-scene .busy-scene{width:84%;height:auto}
+.lg-feats{display:flex;flex-wrap:wrap;gap:10px}
+.lg-feat{display:flex;align-items:center;gap:9px;padding:9px 14px 9px 10px;border-radius:13px;background:#ffffff14;border:1px solid #ffffff22;font-size:12.5px;font-weight:700;color:#e2f8ee}
+.lg-feat svg{width:30px;height:30px;padding:6px;border-radius:9px;background:#ffffff22;box-sizing:border-box;color:#8df5c4}
+.lg-main{position:relative;overflow:hidden;background:radial-gradient(900px 500px at 85% -10%,#d8f1e6 0,transparent 60%),radial-gradient(700px 500px at -10% 110%,#dcecf6 0,transparent 55%),#f3f7f5}
+.lg-main::before{content:"";position:absolute;width:420px;height:420px;right:-170px;bottom:-170px;border-radius:50%;border:44px solid #1b8f7212}
+.lg-box{position:relative;z-index:1;background:#fff;border:1px solid #e1ece7;border-radius:24px;padding:34px 36px 30px;box-shadow:0 30px 70px -28px #0b3d2e44,0 2px 6px #0b3d2e0d;animation:lgup .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.lg-box .logo{width:150px}
+.lg-box h1{font-size:27px}
+.lg-in{position:relative}.lg-in input{width:100%;box-sizing:border-box;padding-left:44px!important}
+.lg-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#7a948a;pointer-events:none;transition:color .15s}
+.lg-in:focus-within .lg-ico{color:#1b8f72}
+.lg-f input{background:#f7faf9;transition:border-color .15s,box-shadow .15s,background .15s}
+.lg-f input:focus{outline:0;border-color:#1b8f72;background:#fff;box-shadow:0 0 0 4px #1b8f7220}
+.lg-btn{background:linear-gradient(135deg,#1fa57f,#0f7f66);box-shadow:0 10px 22px -10px #0f7f66;transition:transform .15s,box-shadow .15s,filter .15s}
+.lg-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 14px 26px -10px #0f7f66}
+.lg-btn:active:not(:disabled){transform:none}
+.lg-foot{padding-top:16px;border-top:1px solid #e8f0ec}
+@media(prefers-reduced-motion:reduce){.lg-bg i,.lg-box{animation:none}}
 .lg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:#5c7a70;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .lg-eye:hover{background:#e6f3ee;color:#1b8f72}.lg-eye:focus-visible{outline:2px solid #1b8f72;outline-offset:1px}.lg-eye[aria-pressed=true]{color:#1b8f72}
 .busy{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#102925e6;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#eafff5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
@@ -109,7 +140,7 @@ body[data-role="manager"] [data-nav="input"],body[data-role="manager"] [data-act
 .pj-warn{padding:12px 15px;border-radius:12px;background:#fff7e0;border:1px solid #ecd48f;font-size:13px;line-height:1.55}
 .acc-wrap{overflow-x:auto}.acc-row{display:grid;grid-template-columns:1.5fr 2fr .8fr .9fr 2.2fr;gap:12px;padding:11px 18px;border-top:1px solid #e8efeb;align-items:center;font-size:12.5px;min-width:820px}.acc-row.head{background:#f7faf8;border-top:0;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:#7e9289}
 .acc-st{border:1px solid #bccdc5;background:#fff;border-radius:9px;padding:7px 12px;min-height:36px;font-weight:700;font-size:12px;cursor:pointer}.acc-st.on{background:#e3f4ec;border-color:#9fd5bd;color:#14583f}
-@media(max-width:760px){.lg-side{padding:28px 24px;gap:24px}.lg-side h2{font-size:27px}.pj-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.lg-side{padding:26px 22px;gap:18px}.lg-side h2{font-size:26px}.lg-scene,.lg-side p,.lg-feats{display:none}.lg-box{padding:26px 22px}.lg-main{padding:24px 16px}.pj-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="locked">
@@ -4409,14 +4440,22 @@ function lgShow(screen,opts={}){
  if(opts.user!==undefined)LG.user=opts.user;
  const {ic,logo}=lgImgs();
  const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
- const fld=(id,label,type,val='',ac='off')=>`<div class="lg-f"><label for="${id}">${label}</label>${type==='password'?`<div class="lg-pw"><input id="${id}" type="password" autocomplete="${ac}" value="${h(val)}" required><button class="lg-eye" type="button" data-eye="${id}" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">${EYE}</button></div>`:`<input id="${id}" type="${type}" autocomplete="${ac}" value="${h(val)}" required>`}</div>`;
+ const SCENE=`<svg class="busy-scene" viewBox="0 0 200 140" aria-hidden="true">
+
+<circle class="bz-ring" cx="100" cy="76" r="34" fill="none" stroke="#6ee5af" stroke-width="2"/>
+<g class="bz-leaf"><path d="M100 36c28 4 44 24 38 52-26 4-50-8-58-34 4-10 10-16 20-18z" fill="#2fb26f"/><path d="M92 100c8-18 20-34 40-48" fill="none" stroke="#0f3a2c" stroke-width="3" stroke-linecap="round"/><path d="M104 74l10-2M112 62l8-1M98 86l-8-2" stroke="#0f3a2c" stroke-width="2" stroke-linecap="round" fill="none"/></g>
+<g class="bz-m bz-m1"><use href="#co2m"/></g><g class="bz-m bz-m2"><use href="#co2m"/></g><g class="bz-m bz-m3"><use href="#co2m"/></g>
+<circle class="bz-o bz-o1" cx="118" cy="48" r="3" fill="#bff5dc"/><circle class="bz-o bz-o2" cx="130" cy="58" r="2.2" fill="#bff5dc"/><circle class="bz-o bz-o3" cx="108" cy="42" r="2.6" fill="#bff5dc"/>
+</svg>`;
+ const IUSER='<svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',ILOCK='<svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+ const fld=(id,label,type,val='',ac='off')=>`<div class="lg-f"><label for="${id}">${label}</label>${type==='password'?`<div class="lg-in lg-pw">${ILOCK}<input id="${id}" type="password" autocomplete="${ac}" value="${h(val)}" required><button class="lg-eye" type="button" data-eye="${id}" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">${EYE}</button></div>`:`<div class="lg-in">${IUSER}<input id="${id}" type="${type}" autocomplete="${ac}" value="${h(val)}" required></div>`}</div>`;
  const err=`<div class="lg-err" id="lgErr" role="alert" hidden></div>`;
  let body='';
  if(screen==='login')body=`<form id="lgLogin" novalidate><div><h1>Masuk ke dashboard</h1><p class="sub">Gunakan akun yang diberikan admin HSE.</p></div>${fld('lgUser','Nama pengguna (nama lengkap)','text',LG.user,'username')}${fld('lgPass','Kata sandi','password','','current-password')}${err}<button class="lg-btn" type="submit">Masuk</button><button class="lg-link" type="button" data-lg="forgot">Lupa kata sandi?</button></form>`;
  else if(screen==='change')body=`<form id="lgChange" novalidate><div><h1>${LG.forced?'Buat kata sandi baru':'Ganti kata sandi'}</h1><p class="sub">${LG.forced?'Anda masuk dengan kata sandi sementara. Ganti sekarang untuk melanjutkan.':'Masukkan kata sandi saat ini dan kata sandi baru.'}</p></div>${LG.forced?'':fld('lgOld','Kata sandi saat ini','password','','current-password')}${fld('lgNew','Kata sandi baru (minimal 8 karakter)','password','','new-password')}${fld('lgNew2','Ulangi kata sandi baru','password','','new-password')}${err}<button class="lg-btn" type="submit">Simpan</button>${LG.cancel?'<button class="lg-link" type="button" data-lg="cancel">Batal</button>':'<button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>'}</form>`;
  else if(screen==='forgot')body=`<form id="lgForgot" novalidate><div><h1>Lupa kata sandi</h1><p class="sub">Masukkan nama pengguna. Permintaan reset dikirim ke admin HSE, yang akan menerbitkan kata sandi sementara.</p></div>${fld('lgUser','Nama pengguna (nama lengkap)','text',LG.user,'username')}${err}<button class="lg-btn" type="submit">Kirim permintaan reset</button><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button></form>`;
  else if(screen==='sent')body=`<div><div class="lg-ok"><b>Permintaan terkirim</b>Admin HSE akan menerbitkan kata sandi sementara. Hubungi HSE bila belum menerimanya.</div></div><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>`;
- document.getElementById('loginRoot').innerHTML=`<div class="lg"><div class="lg-side"><div class="lg-brand"><div class="ic"><img src="${ic}" alt="Ikon Environmental Dashboard"></div><div><b>Environmental<br>Dashboard</b><small>PT TJFORGE INDONESIA</small></div></div><div><div class="lg-eyebrow">SUSTAINABILITY PERFORMANCE MONITOR</div><h2>One view. Every plant. Measurable environmental impact.</h2><p>Pantau emisi, pemakaian sumber daya, timbulan limbah, dan hasil Kaizen dalam satu ruang kerja.</p></div><div class="lg-pills"><span>2 plant</span><span>Data langsung dari Google Sheet</span></div></div><div class="lg-main"><div class="lg-box"><img class="logo" src="${logo}" alt="Logo PT TJForge Indonesia">${body}<div class="lg-foot">Manager dapat melihat dashboard dan mengajukan Kaizen. Perubahan data utama hanya dilakukan admin.</div></div></div></div>`;
+ document.getElementById('loginRoot').innerHTML=`<div class="lg"><div class="lg-side"><div class="lg-bg"><i></i><i></i><i></i></div><div class="lg-brand"><div class="ic"><img src="${ic}" alt="Ikon Environmental Dashboard"></div><div><b>Environmental<br>Dashboard</b><small>PT TJFORGE INDONESIA</small></div></div><div><div class="lg-eyebrow">SUSTAINABILITY PERFORMANCE MONITOR</div><h2>One view. Every plant. <em>Measurable environmental impact.</em></h2><p>Pantau emisi, pemakaian sumber daya, timbulan limbah, dan hasil Kaizen dalam satu ruang kerja.</p><div class="lg-scene">${SCENE}</div></div><div><div class="lg-feats"><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Energy &amp; CO\u2082e</span><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Water &amp; Waste</span><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Kaizen Tracker</span></div><div class="lg-pills" style="margin-top:14px"><span>2 plant</span><span>Data langsung dari Google Sheet</span></div></div></div><div class="lg-main"><div class="lg-box"><img class="logo" src="${logo}" alt="Logo PT TJForge Indonesia">${body}<div class="lg-foot">Manager dapat melihat dashboard dan mengajukan Kaizen. Perubahan data utama hanya dilakukan admin.</div></div></div></div>`;
  setTimeout(()=>document.querySelector('#loginRoot input')?.focus(),30);
  document.querySelectorAll('#loginRoot .lg-eye').forEach(b=>b.addEventListener('click',()=>{
   const i=document.getElementById(b.dataset.eye);if(!i)return;const show=i.type==='password';
