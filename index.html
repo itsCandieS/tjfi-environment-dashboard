@@ -4249,23 +4249,9 @@ const KUNIT={'Electricity':'kWh','PGN Gas':'m³','Solar':'liter','Supplied Water
 const KITEMS=[['Electricity','Listrik (kWh)'],['PGN Gas','Gas alam PGN (m³) · Plant 1'],['Solar','Solar (liter)'],['Supplied Water (Industrial Water)','Air industri / supplied (m³)'],['Discharge Water (Sewage)','Air discharge / sewage (m³)'],['Incineration without heat recovery','Limbah insinerasi (ton)']];
 function kaizenEntryForm(){
  ui.kzSel=ui.kzSel||'';
- const cur=ui.kzSel?(LAST?.kz||[]).find(r=>r.kaizen_id===ui.kzSel):null,v=(k,d='')=>cur?(cur[k]??d):d;
- const plant=cur?.plant||'Plant 1',item=cur?.item||'Electricity',fy=Math.round(NUM(cur?.start_fiscal_year))||ui.year,sm=cur?.start_month||'Apr';
- const st=/selesai|verif|done|complete/i.test(v('status'))?'Selesai':/berjalan|aktif/i.test(v('status'))?'Berjalan':'Rencana';
- return `<div class="input-layout"><section class="card card-pad"><form id="fKaizen" data-live="1"><div class="form-grid">
- <div class="field full"><label for="kzSel">Kaizen yang diedit</label><select id="kzSel"><option value="">— Kaizen baru —</option>${(LAST?.kz||[]).filter(r=>r.kaizen_id).map(r=>`<option value="${h(r.kaizen_id)}" ${r.kaizen_id===ui.kzSel?'selected':''}>${h(r.kaizen_id)} · ${h(r.title)}</option>`).join('')}</select></div>
- <div class="field full"><label for="kzTitle">Nama aktivitas Kaizen *</label><input id="kzTitle" required maxlength="150" placeholder="Contoh: Optimasi motor kompresor" value="${h(v('title'))}"></div>
- <div class="field"><label for="kzCat">Kategori</label><input id="kzCat" maxlength="60" placeholder="Contoh: Energy saving" value="${h(v('category'))}"></div>
- <div class="field"><label for="kzPlant">Plant *</label><select id="kzPlant"><option ${plant==='Plant 1'?'selected':''}>Plant 1</option><option ${plant==='Plant 2'?'selected':''}>Plant 2</option></select></div>
- <div class="field"><label for="kzItem">Sumber yang dihemat *</label><select id="kzItem">${KITEMS.map(([i,l])=>`<option value="${i}" ${i===item?'selected':''}>${l}</option>`).join('')}</select></div>
- <div class="field"><label for="kzQty" id="kzQtyLbl">Penghematan per bulan (${KUNIT[item]}) *</label><input id="kzQty" type="number" min="0" step="any" inputmode="decimal" required value="${h(v('saving_qty_per_month'))}"></div>
- <div class="field"><label for="kzFy">Mulai tahun fiskal *</label><select id="kzFy">${fyOptions(fy)}</select></div>
- <div class="field"><label for="kzMonth">Mulai bulan *</label><select id="kzMonth">${MONTHS.map(m=>`<option ${m===sm?'selected':''}>${m}</option>`).join('')}</select></div>
- <div class="field"><label for="kzStatus">Status *</label><select id="kzStatus">${['Rencana','Berjalan','Selesai'].map(x=>`<option ${x===st?'selected':''}>${x}</option>`).join('')}</select></div>
- <div class="field"><label for="kzPic">PIC</label><input id="kzPic" maxlength="80" value="${h(v('pic'))}"></div>
- <div class="field full"><label for="kzNotes">Catatan</label><textarea id="kzNotes" placeholder="Metode perhitungan, bukti verifikasi, dsb.">${h(v('notes'))}</textarea></div>
- ${passField()}</div><div class="form-actions"><button class="btn btn-primary" type="submit">Simpan ke Google Sheet</button></div></form></section>
- <aside><div class="card card-pad"><h3 class="card-heading">Aturan Kaizen</h3><p class="card-note" style="line-height:1.7;margin-top:9px">Hanya status <b>Berjalan</b> dan <b>Selesai</b> yang dihitung sebagai realisasi pengurangan CO₂e; <b>Rencana</b> ditampilkan terpisah. Penghematan dihitung dari jumlah per bulan × koefisien emisi, sejak bulan mulai.</p></div></aside></div>`;
+ const sel=`<div class="field full" style="margin-bottom:16px"><label for="kzSel">Kaizen yang diedit</label><select id="kzSel"><option value="">— Kaizen baru —</option>${(LAST?.kz||[]).filter(r=>r.kaizen_id).map(r=>`<option value="${h(r.kaizen_id)}" ${r.kaizen_id===ui.kzSel?'selected':''}>${h(r.kaizen_id)} · ${h(r.title)}</option>`).join('')}</select></div>`;
+ const f=pjForm(true);
+ return f.replace('<form id="pjForm" novalidate>','<form id="pjForm" novalidate>'+sel);
 }
 function input(){
  if(!['monthly','daily','kaizen','source'].includes(ui.tab))ui.tab='monthly';
@@ -4519,13 +4505,23 @@ function pjInput(f,[k,label,kind]){
  if(kind==='sel')return `<div class="field"><label for="pj_${k}">${label}</label><select id="pj_${k}"><option value="3" ${f[k]!=='1'?'selected':''}>3 fasa</option><option value="1" ${f[k]==='1'?'selected':''}>1 fasa</option></select></div>`;
  return `<div class="field"><label for="pj_${k}">${label}</label><input id="pj_${k}" type="number" min="0" step="any" value="${h(f[k]??'')}"></div>`;
 }
-function pjForm(){
- const s=pjState(),f=s.f,t=PJ_T[f.type];
- if(!pjTypes().includes(f.type)){s.f=pjFresh();return pjForm()}
+const KZ_KIND={'Electricity':'listrik','PGN Gas':'gas','Solar':'solar','Supplied Water (Industrial Water)':'air','Discharge Water (Sewage)':'air','Incineration without heat recovery':'limbah'};
+const KZ_ITEM={listrik:'Electricity',gas:'PGN Gas',solar:'Solar',air:'Supplied Water (Industrial Water)',limbah:'Incineration without heat recovery'};
+function kzLoad(s){
+ if(s.loadedFor===(ui.kzSel||''))return;s.loadedFor=ui.kzSel||'';
+ const cur=ui.kzSel?(LAST?.kz||[]).find(r=>r.kaizen_id===ui.kzSel):null;
+ if(!cur){s.f={...pjFresh(),status:'Rencana',pic:'',notes:''};return}
+ const type=KZ_KIND[cur.item]||'listrik',mi=Math.max(0,MONTHS.indexOf(cur.start_month)),fy=Math.round(NUM(cur.start_fiscal_year))||ui.year;
+ const st=/selesai|verif|done|complete/i.test(cur.status||'')?'Selesai':/berjalan|aktif/i.test(cur.status||'')?'Berjalan':'Rencana';
+ s.f={...pjFresh(type,'direct'),type,method:'direct',before:String(cur.saving_qty_per_month??''),after:'0',title:cur.title||'',cat:cur.category||'',line:'',plant:cur.plant||'Plant 1',status:st,start:ym(mi>=9?fy+1:fy,mi>=9?mi-8:mi+4),pic:cur.pic||'',notes:cur.notes||''};
+}
+function pjForm(adm){
+ const s=pjState();if(adm)kzLoad(s);const f=s.f,t=PJ_T[f.type];
+ if(!pjTypes().includes(f.type)&&!adm){s.f=pjFresh();return pjForm()}
  const types=pjTypes().map(k=>`<button type="button" class="pj-type ${f.type===k?'on':''}" data-pj="type" data-v="${k}" aria-pressed="${f.type===k}">${PJ_T[k].label}</button>`).join('');
  const fld=(id,label,inner)=>`<div class="field"><label for="${id}">${label}</label>${inner}</div>`;
  const opt=(arr,cur)=>arr.map(v=>`<option ${v===cur?'selected':''}>${h(v)}</option>`).join('');
- const pl=pjPlants(),plantSel=PJ_T[f.type]&&f.type==='gas'?['Plant 1']:pl;
+ const pl=adm?['Plant 1','Plant 2']:pjPlants(),plantSel=PJ_T[f.type]&&f.type==='gas'?['Plant 1']:pl;
  if(!plantSel.includes(f.plant))f.plant=plantSel[0];
  return `<div class="input-layout"><section class="card card-pad"><form id="pjForm" novalidate>
  <div class="form-section-label" style="margin-bottom:8px">JENIS PENGHEMATAN</div><div class="pj-types">${types}</div>
@@ -4534,8 +4530,8 @@ function pjForm(){
  ${fld('pj_cat','Kelompok aktivitas',`<select id="pj_cat">${opt(PJ_CATS,f.cat)}</select>`)}
  ${fld('pj_line','Line / area',`<input id="pj_line" type="text" maxlength="80" value="${h(f.line)}">`)}
  ${fld('pj_plant','Plant',`<select id="pj_plant">${opt(plantSel,f.plant)}</select>`)}
- ${fld('pj_dept','Departemen (otomatis dari akun)',`<input id="pj_dept" type="text" value="${h(SESSION.dept)}" readonly>`)}
- ${fld('pj_status','Status',`<select id="pj_status">${opt(['Rencana','Selesai'],f.status)}</select>`)}
+ ${adm?fld('pj_pic','PIC / Departemen',`<input id="pj_pic" type="text" maxlength="80" value="${h(f.pic||'')}">`):fld('pj_dept','Departemen (otomatis dari akun)',`<input id="pj_dept" type="text" value="${h(SESSION.dept)}" readonly>`)}
+ ${fld('pj_status','Status',`<select id="pj_status">${opt(adm?['Rencana','Berjalan','Selesai']:['Rencana','Selesai'],f.status)}</select>`)}
  ${fld('pj_start',f.status==='Rencana'?'Rencana mulai (bulan)':'Mulai berjalan (bulan)',`<input id="pj_start" type="month" value="${h(f.start)}">`)}
  </div>
  <div class="divider"></div><div class="form-section-label" style="margin-bottom:10px">CARA MENGHITUNG PENGHEMATAN</div>
@@ -4543,16 +4539,17 @@ function pjForm(){
  <div class="field full pj-hint">${h(PJ_HINT[f.method])}</div>
  ${pjFields(f.type,f.method).map(x=>pjInput(f,x)).join('')}</div>
  <div class="pj-calc" id="pjCalc" style="margin-top:14px" ${pjCalcHtml(f)?'':'hidden'}>${pjCalcHtml(f)}</div>
- <div class="form-actions"><button class="btn btn-primary" type="submit" id="pjSubmit">Submit</button><button class="btn" type="button" data-pj="reset">Kosongkan form</button></div>
+ ${adm?`<div class="field full" style="margin-top:14px"><label for="pj_notes">Catatan</label><textarea id="pj_notes" placeholder="Bukti verifikasi, referensi, dsb.">${h(f.notes||'')}</textarea></div>`:''}
+ <div class="form-actions"><button class="btn btn-primary" type="submit" id="pjSubmit">${adm?'Simpan ke Google Sheet':'Submit'}</button><button class="btn" type="button" data-pj="reset">Kosongkan form</button></div>
  </form></section>
  <aside class="preview-panel" id="pjResult" aria-live="polite">${pjResultHtml(f)}</aside></div>`;
 }
-const PJ_IDS=['title','cat','line','plant','status','start','method','v1','v2','h','d','n','sh','kp','vt','cp','ia','pj','ph','before','after'];
+const PJ_IDS=['pic','notes','title','cat','line','plant','status','start','method','v1','v2','h','d','n','sh','kp','vt','cp','ia','pj','ph','before','after'];
 function pjAction(a,el){
  const s=pjState();
  if(a==='tab'){s.tab=el.dataset.tab;if(s.tab==='mine'){s.editId=null;loadMine()}render();return}
  if(a==='type'){const type=el.dataset.v,method=PJ_T[type].methods[0],keep={title:s.f.title,cat:s.f.cat,line:s.f.line,plant:s.f.plant,status:s.f.status,start:s.f.start};s.f={...pjFresh(type,method),...keep};render();return}
- if(a==='reset'){s.editId=null;s.f=pjFresh();render();return}
+ if(a==='reset'){s.editId=null;if(ui.page==='input'){ui.kzSel='';s.loadedFor=null;kzLoad(s)}else s.f=pjFresh();render();return}
  if(a==='resubmit'){const it=(KZ_MINE||[]).find(x=>x.id===el.dataset.id);if(!it)return;s.editId=it.id;s.f={...pjFresh(it.kind||'listrik'),...it.inputs};s.tab='form';render();window.scrollTo(0,0);return}
  if(a==='decide')return pjDecide(el.dataset.id,el.dataset.d);
  if(a==='logout')return logout();
@@ -4561,7 +4558,7 @@ function pjAction(a,el){
  if(a==='acc-temp')return accTemp(el.dataset.name);
  if(a==='acc-dismiss'){TEMP_NOTICE=null;render()}
 }
-document.addEventListener('input',e=>{const id=e.target.id||'';if(!id.startsWith('pj_')||!ui.pj)return;const k=id.slice(3);if(!PJ_IDS.includes(k))return;ui.pj.f[k]=e.target.value;if(k==='title'||k==='line'||k==='cat'||k==='start'||k==='plant')return;pjRefresh()});
+document.addEventListener('input',e=>{const id=e.target.id||'';if(!id.startsWith('pj_')||!ui.pj)return;const k=id.slice(3);if(!PJ_IDS.includes(k))return;ui.pj.f[k]=e.target.value;if(['title','line','cat','start','plant','pic','notes'].includes(k))return;pjRefresh()});
 document.addEventListener('change',e=>{const id=e.target.id||'';if(!id.startsWith('pj_')||!ui.pj)return;const k=id.slice(3);if(!PJ_IDS.includes(k))return;const f=ui.pj.f;f[k]=e.target.value;
  if(k==='method'){const keep={type:f.type,title:f.title,cat:f.cat,line:f.line,plant:f.plant,status:f.status,start:f.start};ui.pj.f={...keep,method:e.target.value,...PJ_DEF[e.target.value]};render();return}
  if(k==='status'){render();return}
@@ -4569,6 +4566,7 @@ document.addEventListener('change',e=>{const id=e.target.id||'';if(!id.startsWit
 document.addEventListener('submit',async e=>{
  if(e.target.id!=='pjForm')return;e.preventDefault();
  const s=pjState(),f=s.f,c=pjCalc(f),btn=document.getElementById('pjSubmit');
+ if(ui.page==='input'&&isAdmin())return admSaveKaizen(s,f,c,btn);
  if(!f.title.trim())return toast('Judul aktivitas wajib diisi.');
  if(!/^\d{4}-\d{2}$/.test(f.start||''))return toast('Pilih bulan mulai.');
  if(!(c.sv>0))return toast('Penghematan harus lebih dari 0. Periksa angka sebelum dan sesudah.');
@@ -4578,6 +4576,23 @@ document.addEventListener('submit',async e=>{
  try{const j=await api('submitKaizen',{row});toast('Pengajuan terkirim ('+j.id+'). Menunggu tinjauan.');s.editId=null;s.f=pjFresh();s.tab='mine';KZ_MINE=null;pageEnter('pengajuan');render()}
  catch(err){toast('Gagal mengirim: '+err.message);btn.disabled=false;btn.textContent='Submit'}
 });
+
+async function admSaveKaizen(s,f,c,btn){
+ if(!f.title.trim())return toast('Judul aktivitas wajib diisi.');
+ if(!/^\d{4}-\d{2}$/.test(f.start||''))return toast('Pilih bulan mulai.');
+ if(!(c.sv>0))return toast('Penghematan harus lebih dari 0. Periksa angka sebelum dan sesudah.');
+ const y=+f.start.slice(0,4),m=+f.start.slice(5,7),fy=m>=4?y:y-1,mon=MONTHS[m>=4?m-4:m+8];
+ const cur=ui.kzSel?(LAST?.kz||[]).find(r=>r.kaizen_id===ui.kzSel):null;
+ const item=cur&&KZ_KIND[cur.item]===f.type?cur.item:KZ_ITEM[f.type];
+ const notes=[f.line?'Line: '+f.line+'.':'','Metode: '+PJ_M[f.method]+'.',(f.notes||'').trim()].filter(Boolean).join(' ');
+ const row={kaizen_id:ui.kzSel||'',title:f.title.trim(),category:f.cat,plant:f.plant,item,saving_qty_per_month:Math.round(c.sv*1e4)/1e4,start_fiscal_year:fy,start_month:mon,status:f.status,pic:(f.pic||'').trim(),notes};
+ btn.disabled=true;btn.textContent='Menyimpan…';
+ try{const j=await sendToSheet({type:'kaizen',row});
+  addPending('kz',{...row,kaizen_id:j.kaizen_id||row.kaizen_id,unit:KUNIT[row.item]});
+  ui.kzSel='';s.loadedFor=null;const src=LAST||{mon:[],day:[],kz:[]};mergePending(src);applyData(src,false);
+  toast('Kaizen tersimpan di Google Sheet ('+j.kaizen_id+').');render()}
+ catch(err){toast('Gagal menyimpan: '+err.message);btn.disabled=false;btn.textContent='Simpan ke Google Sheet'}
+}
 
 /* ---------- Halaman: Persetujuan Kaizen (admin) ---------- */
 function persetujuan(){
