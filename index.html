@@ -70,6 +70,13 @@ body.locked .shell,body.locked #liveBadge{display:none}
 .lg-err{padding:11px 14px;border-radius:10px;background:#fbe4e4;border:1px solid #e3b5b5;color:#8f2323;font-size:13.5px;line-height:1.5}
 .lg-ok{padding:16px;border-radius:14px;background:#e3f4ec;border:1px solid #9fd5bd;font-size:14px;line-height:1.5}.lg-ok b{display:block;font-size:17px;margin-bottom:4px}
 .lg-btn{padding:13px 22px;border:0;border-radius:11px;background:#1b8f72;color:#fff;font-weight:700;min-height:48px;font-size:15px;cursor:pointer}.lg-btn:disabled{opacity:.6;cursor:wait}
+.busy{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#102925e6;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#eafff5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
+.busy.on{opacity:1;visibility:visible;pointer-events:auto}
+.busy-logo{width:64px;height:64px;border-radius:15px;background:#fff;padding:5px;object-fit:contain;box-shadow:0 8px 26px #031b1550}
+.busy-spin{width:34px;height:34px;border-radius:50%;border:3px solid #ffffff33;border-top-color:#6ee5af;animation:busyspin .8s linear infinite}
+.busy-msg{font-size:14px;font-weight:600;letter-spacing:.2px}
+@keyframes busyspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.busy-spin{animation-duration:2.4s}}
 .lg-link{align-self:flex-start;padding:8px 0;min-height:44px;border:0;background:none;color:#0b7a5f;font-weight:700;font-size:13.5px;text-decoration:underline;cursor:pointer}
 .lg-foot{font-size:12px;color:#6f827b;line-height:1.55}
 .r-a,.r-m{display:none}
@@ -134,7 +141,8 @@ body[data-role="manager"] [data-nav="input"],body[data-role="manager"] [data-act
   <header class="topbar"><button class="side-toggle" data-action="toggle-side" aria-label="Tampilkan bilah sisi">☰ Tampilkan bilah sisi</button><div class="head-copy"><h1 class="page-title" id="topTitle">Overview</h1><p class="page-subtitle" id="topDesc">CO₂e · Energy · Water · Waste · Kaizen</p></div><div class="mobile-head"><button class="mobile-toggle" data-action="mobile-menu" aria-label="Buka navigasi">☰</button><strong id="mobileTitle">Overview</strong></div><div class="filters"><select id="plantFilter" class="filter" aria-label="Filter plant"></select><select id="yearFilter" class="filter" aria-label="Filter tahun"></select><select id="monthFilter" class="filter" aria-label="Hingga bulan"></select></div></header>
   <section class="content" id="view"></section>
 </main>
-</div><div id="loginRoot"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div><div class="busy on" id="busy" role="status" aria-live="polite"><img class="busy-logo" id="busyLogo" alt="" hidden><div class="busy-spin"></div><div class="busy-msg" id="busyMsg">Memuat dashboard…</div></div>
+<div id="loginRoot"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const KEY='tjforge-environment-prototype-v2-plant-dept-daily';
@@ -4202,6 +4210,9 @@ function upsertBy(arr,fn,row){const k=fn(row),i=arr.findIndex(x=>fn(x)===k);if(i
 function addPending(t,row){PENDING[t].push({t:Date.now(),row})}
 function mergePending(src){const now=Date.now();const fns={mon:kMon,day:kDay,kz:kKz};for(const t of ['mon','day','kz']){PENDING[t]=PENDING[t].filter(p=>now-p.t<PEND_MS);for(const p of PENDING[t])upsertBy(src[t],fns[t],p.row)}}
 async function sendToSheet(payload){
+ busyOn('Menyimpan ke Google Sheet…');try{return await sendToSheet_(payload)}finally{busyOff()}
+}
+async function sendToSheet_(payload){
  const url=writeUrl();if(!url)throw new Error('Alamat Apps Script belum diatur.');
  const tok=isAdmin()?SESSION.token:'';const pc=(document.getElementById('fPass')?.value||passcode()).trim();if(!pc&&!tok)throw new Error('Kode akses wajib diisi.');
  const r=await fetch(url,{method:'POST',body:JSON.stringify({...payload,passcode:pc,token:tok})});
@@ -4318,6 +4329,10 @@ function setBadge(){
  const f=document.getElementById('srcFoot');if(f)f.textContent=ok?'Live dari Google Sheet · '+LIVE_STATUS.at:m==='memuat'?'Memuat dari Google Sheet…':'Sheet tidak terjangkau, memakai data cadangan.';
 }
 async function loadLive(manual){
+ const bz=!document.body.classList.contains('locked');if(bz)busyOn(manual?'Memuat ulang data…':'Memuat data dashboard…');
+ try{return await loadLive_(manual)}finally{if(bz)busyOff()}
+}
+async function loadLive_(manual){
  LIVE_STATUS={mode:'memuat',at:'',msg:''};setBadge();
  try{
   const [tm,th,tk]=await Promise.all([fetchTab('monitoring'),fetchTab('harian'),fetchTab('kaizen')]);
@@ -4339,7 +4354,16 @@ let SESSION=null,KZ_MINE=null,KZ_ALL=null,USERS=null,TEMP_NOTICE=null;
 const isAdmin=()=>!!SESSION&&SESSION.role==='admin',isMgr=()=>!!SESSION&&SESSION.role==='manager';
 function sessLoad(){try{const s=JSON.parse(localStorage.getItem(SESS_KEY));if(s&&s.token&&s.exp>Date.now())return s}catch(e){}return null}
 function sessSave(){try{SESSION?localStorage.setItem(SESS_KEY,JSON.stringify(SESSION)):localStorage.removeItem(SESS_KEY)}catch(e){}}
-async function api(action,payload,auth=true){
+const BZMSG={login:'Memverifikasi akun…',changePassword:'Menyimpan kata sandi…',requestReset:'Mengirim permintaan…',submitKaizen:'Mengirim pengajuan…',decideKaizen:'Memproses keputusan…',issueTemp:'Membuat kata sandi sementara…',setActive:'Memperbarui akun…',myKaizen:'Memuat pengajuan…',listKaizen:'Memuat pengajuan…',listUsers:'Memuat akun…'};
+let BZ=0,BZT=null;
+function busyOn(msg){const el=document.getElementById('busy');if(!el)return;BZ++;document.getElementById('busyMsg').textContent=msg||'Memproses…';if(BZ===1){clearTimeout(BZT);BZT=setTimeout(()=>el.classList.add('on'),150)}}
+function busyOff(){const el=document.getElementById('busy');if(!el)return;BZ=Math.max(0,BZ-1);if(!BZ){clearTimeout(BZT);el.classList.remove('on')}}
+function busyFlash(msg,ms){busyOn(msg);document.getElementById('busy')?.classList.add('on');setTimeout(busyOff,ms||600)}
+async function api(action,payload,auth=true,quiet=false){
+ if(quiet)return api_(action,payload,auth);
+ busyOn(BZMSG[action]);try{return await api_(action,payload,auth)}finally{busyOff()}
+}
+async function api_(action,payload,auth=true){
  const url=writeUrl();if(!url)throw new Error('Alamat Apps Script belum diatur.');
  const body={action,...payload};if(auth&&SESSION)body.token=SESSION.token;
  let r;try{r=await fetch(url,{method:'POST',body:JSON.stringify(body)})}catch(e){throw new Error('Tidak dapat terhubung ke server. Periksa koneksi Anda.')}
@@ -4424,6 +4448,7 @@ function startSession(S){
  render();setBadge();
 }
 function logout(msg){
+ busyFlash('Keluar…',700);
  SESSION=null;sessSave();KZ_MINE=null;KZ_ALL=null;USERS=null;LG.forced=false;LG.memo='';
  document.body.dataset.role='';document.body.classList.add('locked');document.getElementById('sideUser').hidden=true;
  lgShow('login');if(msg)lgErr(msg);
@@ -4435,7 +4460,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- Data pengajuan ---------- */
 async function loadMine(){try{KZ_MINE=(await api('myKaizen',{})).items}catch(e){KZ_MINE=[];toast('Gagal memuat pengajuan: '+e.message)}if(ui.page==='pengajuan')render()}
-async function loadAllKz(quiet){try{KZ_ALL=(await api('listKaizen',{})).items}catch(e){KZ_ALL=[];if(!quiet)toast('Gagal memuat pengajuan: '+e.message)}updatePjBadge();if(ui.page==='persetujuan')render()}
+async function loadAllKz(quiet){try{KZ_ALL=(await api('listKaizen',{},true,!!quiet)).items}catch(e){KZ_ALL=[];if(!quiet)toast('Gagal memuat pengajuan: '+e.message)}updatePjBadge();if(ui.page==='persetujuan')render()}
 async function loadUsers(){try{USERS=(await api('listUsers',{})).users}catch(e){USERS=[];toast('Gagal memuat akun: '+e.message)}updatePjBadge();if(ui.page==='akun')render()}
 function updatePjBadge(){const b=document.getElementById('pjBadge');if(!b)return;const n=(KZ_ALL||[]).filter(x=>x.status==='Diajukan').length,r=(USERS||[]).filter(x=>x.reset_requested).length;b.hidden=!n;b.textContent=n;const c=document.getElementById('accBadge');if(c){c.hidden=!r;c.textContent=r}}
 function pageEnter(p){if(p==='pengajuan'&&KZ_MINE===null)loadMine();if(p==='persetujuan')loadAllKz();if(p==='akun')loadUsers()}
@@ -4627,7 +4652,9 @@ async function accTemp(name){
  try{const j=await api('issueTemp',{name});TEMP_NOTICE={name:j.name,pw:j.temp_password};await loadUsers()}catch(e){toast('Gagal: '+e.message)}
 }
 
+{const bl=document.getElementById('busyLogo'),ic=document.querySelector('.sidebar .brand-icon img');if(bl&&ic&&ic.src){bl.src=ic.src;bl.hidden=false}}
 {const s0=sessLoad();if(s0)startSession(s0);else lgShow('login')}
+setTimeout(()=>{if(!BZ)document.getElementById('busy').classList.remove('on')},600);
 setBadge();
 loadLive(false);
 </script>
