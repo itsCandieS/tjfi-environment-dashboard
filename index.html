@@ -81,8 +81,8 @@ body.locked .shell,body.locked #liveBadge{display:none}
 .lg-bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff22 1px,transparent 1.3px);background-size:26px 26px;-webkit-mask-image:linear-gradient(160deg,#000 0,transparent 75%);mask-image:linear-gradient(160deg,#000 0,transparent 75%)}
 @keyframes lgdrift{to{transform:translate(70px,50px) scale(1.12)}}
 .lg-side h2 em{font-style:normal;background:linear-gradient(90deg,#7df0b8,#58d4ef);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lg-scene{display:grid;place-items:center;margin:26px 0 4px;width:min(100%,360px);aspect-ratio:1.5;border-radius:26px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2b;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 24px 60px #03150f55}
-.lg-scene .busy-scene{width:84%;height:auto}
+.lg-scene{display:block;margin:24px 0 4px;width:min(100%,440px);aspect-ratio:1.25;border-radius:26px;background:linear-gradient(145deg,#ffffff1c,#ffffff08);border:1px solid #ffffff2b;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 24px 60px #03150f55}
+.lg-scene canvas{width:100%;height:100%;display:block}
 .lg-feats{display:flex;flex-wrap:wrap;gap:10px}
 .lg-feat{display:flex;align-items:center;gap:9px;padding:9px 14px 9px 10px;border-radius:13px;background:#ffffff14;border:1px solid #ffffff22;font-size:12.5px;font-weight:700;color:#e2f8ee}
 .lg-feat svg{width:30px;height:30px;padding:6px;border-radius:9px;background:#ffffff22;box-sizing:border-box;color:#8df5c4}
@@ -4435,18 +4435,84 @@ function blockedWrite(name){if(isMgr()&&WRITE_ACTIONS.has(name)){toast('Akun man
 /* ---------- Layar login ---------- */
 const LG={screen:'login',user:'',forced:false,memo:'',busy:false,cancel:false};
 function lgImgs(){return {ic:document.querySelector('.brand-icon img')?.src||'',logo:document.querySelector('.corporate-logo')?.src||''}}
+let LGS=null;
+function lgSceneStart(){
+ if(LGS){LGS();LGS=null}
+ const cv=document.getElementById('lgCv');if(!cv)return;
+ const ctx=cv.getContext('2d');if(!ctx)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let W=1,H=1,sc=1,raf=0,dead=false,ro=null;
+ const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);sc=Math.min(W,H)/360;if(reduce)frame(1.7,0)};
+ const side=cv.closest('.lg-side');let ty=0,tp=0,cy=0,cp=0;
+ const mm=e=>{const r=side.getBoundingClientRect();ty=((e.clientX-r.left)/r.width-.5)*.9;tp=((e.clientY-r.top)/r.height-.5)*.5};
+ if(!reduce)side.addEventListener('mousemove',mm);
+ const rnd=(a,b)=>a+Math.random()*(b-a),T=5.4;
+ const mols=[];for(let i=0;i<6;i++)mols.push({off:i/6,cyc:-99});
+ let bubbles=[],pulse=0;
+ const newMol=m=>{const th=rnd(0,6.283),ph=rnd(-.8,.8),R=rnd(175,215);m.s=[Math.cos(th)*Math.cos(ph)*R,Math.sin(ph)*R*.75,Math.sin(th)*Math.cos(ph)*R];m.ax=rnd(0,6.28);m.ay=rnd(-1,1);m.sp=rnd(.7,1.5);m.sw=rnd(-1,1);m.spawned=false};
+ const rot=(p,yaw,pit)=>{const c=Math.cos(yaw),s=Math.sin(yaw),x1=p[0]*c+p[2]*s,z1=-p[0]*s+p[2]*c,c2=Math.cos(pit),s2=Math.sin(pit);return[x1,p[1]*c2-z1*s2,p[1]*s2+z1*c2]};
+ const proj=p=>{const k=560/(520+p[2])*sc;return[W/2+p[0]*k,H/2+p[1]*k,k]};
+ const sphere=(x,y,r,c1,c2,a)=>{if(r<.3)return;ctx.globalAlpha=a;const g=ctx.createRadialGradient(x-r*.38,y-r*.4,r*.08,x,y,r);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.globalAlpha=1};
+ const leafPt=(t,v,time)=>{const hw=50*Math.sin(Math.PI*Math.pow(t,.72))*(1-.12*t);let x=v*hw,y=(.5-t)*150,z=Math.abs(x)*.3-.0034*y*y+5*Math.sin(time*1.8+t*4)*v*v;const a=-.5,c=Math.cos(a),s=Math.sin(a);const sp=1+.07*pulse;return[(x*c-y*s)*sp,(x*s+y*c)*sp,z*sp]};
+ const L=[-.4,-.55,-.75];
+ let last=0;
+ function frame(time,dt){
+  ctx.clearRect(0,0,W,H);
+  if(W<20)return;
+  cy+=(ty-cy)*.06;cp+=(tp-cp)*.06;pulse=Math.max(0,pulse-dt*1.6);
+  const yaw=cy+Math.sin(time*.42)*.2,pit=cp+.14+Math.sin(time*.31)*.06;
+  const g=ctx.createRadialGradient(W/2,H/2,5,W/2,H/2,Math.min(W,H)*.48);g.addColorStop(0,'rgba(88,230,170,'+(.22+.18*pulse)+')');g.addColorStop(1,'rgba(88,230,170,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const items=[];
+  const R=p=>rot(p,yaw,pit);
+  for(let k=0;k<60;k++){const a=k/60*6.2832+time*.22,p=R([Math.cos(a)*170,Math.sin(a)*58,Math.sin(a)*160*.9]),q=proj(p);items.push({z:p[2],f:()=>{ctx.globalAlpha=.25+.45*(1-(p[2]+170)/340);ctx.fillStyle='#bff5dc';ctx.beginPath();ctx.arc(q[0],q[1],1.1*q[2],0,6.2832);ctx.fill();ctx.globalAlpha=1}})}
+  const N=12;
+  for(let i=0;i<N;i++)for(const sd of[-1,1]){
+   const t0=.04+i/N*.94,t1=.04+(i+1)/N*.94;
+   const A=R(leafPt(t0,0,time)),B=R(leafPt(t1,0,time)),C=R(leafPt(t1,sd,time)),D=R(leafPt(t0,sd,time));
+   const u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],w=[D[0]-A[0],D[1]-A[1],D[2]-A[2]];
+   let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const nl=Math.hypot(...n)||1;n=n.map(v=>v/nl);
+   const sh=Math.abs(n[0]*L[0]+n[1]*L[1]+n[2]*L[2])*.8+.2;
+   const col='hsl('+(150+i*1.6)+','+(58+6*sh)+'%,'+(20+34*sh)+'%)';
+   const P=[A,B,C,D].map(proj);
+   items.push({z:(A[2]+B[2]+C[2]+D[2])/4,f:()=>{ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);for(let j=1;j<4;j++)ctx.lineTo(P[j][0],P[j][1]);ctx.closePath();ctx.fill();ctx.stroke()}});
+  }
+  {const pts=[];for(let i=0;i<=12;i++)pts.push(proj(R(leafPt(.04+i/12*.94,0,time))));const st=proj(R([...leafPt(.04,0,time)].map((v,j)=>j==1?v+42*Math.cos(.5):v)));
+   const mid=R(leafPt(.5,0,time));items.push({z:mid[2]-8,f:()=>{ctx.strokeStyle='#0c3a2a';ctx.lineWidth=2.2*pts[6][2];ctx.lineCap='round';ctx.beginPath();ctx.moveTo(st[0],st[1]);pts.forEach((q,j)=>ctx.lineTo(q[0],q[1]));ctx.stroke()}})}
+  for(const m of mols){
+   const cu=time/T+m.off,id=Math.floor(cu),u=cu-id;
+   if(m.cyc!==id){m.cyc=id;newMol(m)}
+   const e=Math.pow(u,1.7),ang=m.sw*1.8*e,ca=Math.cos(ang),sa=Math.sin(ang),k=1-e;
+   const base=[(m.s[0]*ca-m.s[2]*sa)*k,m.s[1]*k,(m.s[0]*sa+m.s[2]*ca)*k];
+   const fin=Math.max(0,(u-.8)/.2),al=Math.min(1,u/.1)*(1-Math.max(0,(u-.86)/.14)),r=1-.75*fin;
+   if(u>.86&&!m.spawned){m.spawned=true;pulse=1;for(let b=0;b<2;b++)bubbles.push({p:[rnd(-14,14),rnd(-14,10),rnd(-14,14)],v:[rnd(-14,14),-rnd(34,56),rnd(-12,12)],born:time})}
+   const a1=m.ax+time*m.sp,a2=m.ay+Math.sin(time*m.sp)*.5,d=[Math.cos(a1)*Math.cos(a2),Math.sin(a2),Math.sin(a1)*Math.cos(a2)],bl=26*r;
+   const at=[[-1,'O'],[0,'C'],[1,'O']].map(([s,t])=>{const p=R([base[0]+d[0]*bl*s,base[1]+d[1]*bl*s,base[2]+d[2]*bl*s]);return{p,q:proj(p),t}});
+   const rd=t=>(t==='C'?9:7.4)*r;
+   items.push({z:(at[0].p[2]+at[2].p[2])/2+1,f:()=>{ctx.globalAlpha=al*.85;ctx.strokeStyle='#9db8ad';ctx.lineWidth=4*at[1].q[2]*r;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(at[0].q[0],at[0].q[1]);ctx.lineTo(at[2].q[0],at[2].q[1]);ctx.stroke();ctx.globalAlpha=1}});
+   for(const a of at)items.push({z:a.p[2],f:()=>a.t==='C'?sphere(a.q[0],a.q[1],rd('C')*a.q[2],'#f4fbf8','#6e8f84',al):sphere(a.q[0],a.q[1],rd('O')*a.q[2],'#ffc2b6','#d2503f',al)});
+  }
+  bubbles=bubbles.filter(b=>time-b.born<2.6);
+  for(const b of bubbles){const age=time-b.born,p=R([b.p[0]+b.v[0]*age,b.p[1]+b.v[1]*age,b.p[2]+b.v[2]*age]),q=proj(p),al=Math.min(1,age/.3)*(1-age/2.6);items.push({z:p[2],f:()=>sphere(q[0],q[1],(4+age*1.2)*q[2],'#ffffff','#5fd3ee',al*.9)})}
+  items.sort((a,b)=>b.z-a.z);items.forEach(i=>i.f());
+ }
+ function loop(now){
+  if(dead)return;
+  if(!document.body.contains(cv)){stop();return}
+  const t=now/1000,dt=Math.min(.05,t-last);last=t;
+  if(!document.hidden)frame(t,dt);
+  raf=requestAnimationFrame(loop);
+ }
+ function stop(){dead=true;cancelAnimationFrame(raf);side&&side.removeEventListener('mousemove',mm);ro&&ro.disconnect()}
+ if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(cv)}
+ fit();
+ if(!reduce)raf=requestAnimationFrame(loop);
+ LGS=stop;
+}
 function lgShow(screen,opts={}){
  Object.assign(LG,{screen,err:'',busy:false,cancel:!!opts.cancel});
  if(opts.user!==undefined)LG.user=opts.user;
  const {ic,logo}=lgImgs();
  const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
- const SCENE=`<svg class="busy-scene" viewBox="0 0 200 140" aria-hidden="true">
-
-<circle class="bz-ring" cx="100" cy="76" r="34" fill="none" stroke="#6ee5af" stroke-width="2"/>
-<g class="bz-leaf"><path d="M100 36c28 4 44 24 38 52-26 4-50-8-58-34 4-10 10-16 20-18z" fill="#2fb26f"/><path d="M92 100c8-18 20-34 40-48" fill="none" stroke="#0f3a2c" stroke-width="3" stroke-linecap="round"/><path d="M104 74l10-2M112 62l8-1M98 86l-8-2" stroke="#0f3a2c" stroke-width="2" stroke-linecap="round" fill="none"/></g>
-<g class="bz-m bz-m1"><use href="#co2m"/></g><g class="bz-m bz-m2"><use href="#co2m"/></g><g class="bz-m bz-m3"><use href="#co2m"/></g>
-<circle class="bz-o bz-o1" cx="118" cy="48" r="3" fill="#bff5dc"/><circle class="bz-o bz-o2" cx="130" cy="58" r="2.2" fill="#bff5dc"/><circle class="bz-o bz-o3" cx="108" cy="42" r="2.6" fill="#bff5dc"/>
-</svg>`;
  const IUSER='<svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',ILOCK='<svg class="lg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
  const fld=(id,label,type,val='',ac='off')=>`<div class="lg-f"><label for="${id}">${label}</label>${type==='password'?`<div class="lg-in lg-pw">${ILOCK}<input id="${id}" type="password" autocomplete="${ac}" value="${h(val)}" required><button class="lg-eye" type="button" data-eye="${id}" aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi">${EYE}</button></div>`:`<div class="lg-in">${IUSER}<input id="${id}" type="${type}" autocomplete="${ac}" value="${h(val)}" required></div>`}</div>`;
  const err=`<div class="lg-err" id="lgErr" role="alert" hidden></div>`;
@@ -4455,7 +4521,8 @@ function lgShow(screen,opts={}){
  else if(screen==='change')body=`<form id="lgChange" novalidate><div><h1>${LG.forced?'Buat kata sandi baru':'Ganti kata sandi'}</h1><p class="sub">${LG.forced?'Anda masuk dengan kata sandi sementara. Ganti sekarang untuk melanjutkan.':'Masukkan kata sandi saat ini dan kata sandi baru.'}</p></div>${LG.forced?'':fld('lgOld','Kata sandi saat ini','password','','current-password')}${fld('lgNew','Kata sandi baru (minimal 8 karakter)','password','','new-password')}${fld('lgNew2','Ulangi kata sandi baru','password','','new-password')}${err}<button class="lg-btn" type="submit">Simpan</button>${LG.cancel?'<button class="lg-link" type="button" data-lg="cancel">Batal</button>':'<button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>'}</form>`;
  else if(screen==='forgot')body=`<form id="lgForgot" novalidate><div><h1>Lupa kata sandi</h1><p class="sub">Masukkan nama pengguna. Permintaan reset dikirim ke admin HSE, yang akan menerbitkan kata sandi sementara.</p></div>${fld('lgUser','Nama pengguna (nama lengkap)','text',LG.user,'username')}${err}<button class="lg-btn" type="submit">Kirim permintaan reset</button><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button></form>`;
  else if(screen==='sent')body=`<div><div class="lg-ok"><b>Permintaan terkirim</b>Admin HSE akan menerbitkan kata sandi sementara. Hubungi HSE bila belum menerimanya.</div></div><button class="lg-link" type="button" data-lg="login">Kembali ke halaman masuk</button>`;
- document.getElementById('loginRoot').innerHTML=`<div class="lg"><div class="lg-side"><div class="lg-bg"><i></i><i></i><i></i></div><div class="lg-brand"><div class="ic"><img src="${ic}" alt="Ikon Environmental Dashboard"></div><div><b>Environmental<br>Dashboard</b><small>PT TJFORGE INDONESIA</small></div></div><div><div class="lg-eyebrow">SUSTAINABILITY PERFORMANCE MONITOR</div><h2>One view. Every plant. <em>Measurable environmental impact.</em></h2><p>Pantau emisi, pemakaian sumber daya, timbulan limbah, dan hasil Kaizen dalam satu ruang kerja.</p><div class="lg-scene">${SCENE}</div></div><div><div class="lg-feats"><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Energy &amp; CO\u2082e</span><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Water &amp; Waste</span><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Kaizen Tracker</span></div><div class="lg-pills" style="margin-top:14px"><span>2 plant</span><span>Data langsung dari Google Sheet</span></div></div></div><div class="lg-main"><div class="lg-box"><img class="logo" src="${logo}" alt="Logo PT TJForge Indonesia">${body}<div class="lg-foot">Manager dapat melihat dashboard dan mengajukan Kaizen. Perubahan data utama hanya dilakukan admin.</div></div></div></div>`;
+ document.getElementById('loginRoot').innerHTML=`<div class="lg"><div class="lg-side"><div class="lg-bg"><i></i><i></i><i></i></div><div class="lg-brand"><div class="ic"><img src="${ic}" alt="Ikon Environmental Dashboard"></div><div><b>Environmental<br>Dashboard</b><small>PT TJFORGE INDONESIA</small></div></div><div><div class="lg-eyebrow">SUSTAINABILITY PERFORMANCE MONITOR</div><h2>One view. Every plant. <em>Measurable environmental impact.</em></h2><p>Pantau emisi, pemakaian sumber daya, timbulan limbah, dan hasil Kaizen dalam satu ruang kerja.</p><div class="lg-scene"><canvas id="lgCv" aria-hidden="true"></canvas></div></div><div><div class="lg-feats"><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Energy &amp; CO\u2082e</span><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Water &amp; Waste</span><span class="lg-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Kaizen Tracker</span></div><div class="lg-pills" style="margin-top:14px"><span>2 plant</span><span>Data langsung dari Google Sheet</span></div></div></div><div class="lg-main"><div class="lg-box"><img class="logo" src="${logo}" alt="Logo PT TJForge Indonesia">${body}<div class="lg-foot">Manager dapat melihat dashboard dan mengajukan Kaizen. Perubahan data utama hanya dilakukan admin.</div></div></div></div>`;
+ lgSceneStart();
  setTimeout(()=>document.querySelector('#loginRoot input')?.focus(),30);
  document.querySelectorAll('#loginRoot .lg-eye').forEach(b=>b.addEventListener('click',()=>{
   const i=document.getElementById(b.dataset.eye);if(!i)return;const show=i.type==='password';
