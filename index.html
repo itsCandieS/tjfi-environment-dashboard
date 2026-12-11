@@ -4412,7 +4412,7 @@ let SESSION=null,KZ_MINE=null,KZ_ALL=null,USERS=null,TEMP_NOTICE=null;
 const isAdmin=()=>!!SESSION&&SESSION.role==='admin',isMgr=()=>!!SESSION&&SESSION.role==='manager';
 function sessLoad(){try{const s=JSON.parse(localStorage.getItem(SESS_KEY));if(s&&s.token&&s.exp>Date.now())return s}catch(e){}return null}
 function sessSave(){try{SESSION?localStorage.setItem(SESS_KEY,JSON.stringify(SESSION)):localStorage.removeItem(SESS_KEY)}catch(e){}}
-const BZMSG={login:'Memverifikasi akun…',changePassword:'Menyimpan kata sandi…',requestReset:'Mengirim permintaan…',submitKaizen:'Mengirim pengajuan…',decideKaizen:'Memproses keputusan…',issueTemp:'Membuat kata sandi sementara…',setActive:'Memperbarui akun…',myKaizen:'Memuat pengajuan…',listKaizen:'Memuat pengajuan…',listUsers:'Memuat akun…'};
+const BZMSG={createUser:'Membuat akun…',login:'Memverifikasi akun…',changePassword:'Menyimpan kata sandi…',requestReset:'Mengirim permintaan…',submitKaizen:'Mengirim pengajuan…',decideKaizen:'Memproses keputusan…',issueTemp:'Membuat kata sandi sementara…',setActive:'Memperbarui akun…',myKaizen:'Memuat pengajuan…',listKaizen:'Memuat pengajuan…',listUsers:'Memuat akun…'};
 let BZ=0,BZT=null;
 function busyOn(msg){const el=document.getElementById('busy');if(!el)return;BZ++;document.getElementById('busyMsg').textContent=msg||'Memproses…';if(BZ===1){clearTimeout(BZT);BZT=setTimeout(()=>el.classList.add('on'),150)}}
 function busyOff(){const el=document.getElementById('busy');if(!el)return;BZ=Math.max(0,BZ-1);if(!BZ){clearTimeout(BZT);el.classList.remove('on')}}
@@ -4721,6 +4721,7 @@ function pjAction(a,el){
  if(a==='pw')return (LG.forced=false,lgShow('change',{cancel:true}));
  if(a==='acc-active')return accToggle(el.dataset.name,el.dataset.on==='1');
  if(a==='acc-temp')return accTemp(el.dataset.name);
+ if(a==='acc-create')return accCreate();
  if(a==='acc-dismiss'){TEMP_NOTICE=null;render()}
 }
 document.addEventListener('input',e=>{const id=e.target.id||'';if(!id.startsWith('pj_')||!ui.pj)return;const k=id.slice(3);if(!PJ_IDS.includes(k))return;ui.pj.f[k]=e.target.value;if(['title','line','cat','start','plant','pic','notes'].includes(k))return;pjRefresh()});
@@ -4780,11 +4781,18 @@ async function pjDecide(id,d){
 
 /* ---------- Halaman: Akun Manager (admin) ---------- */
 function akun(){
- const head=pageIntro('Akun Manager','Admin menerbitkan kata sandi sementara; manager wajib menggantinya saat masuk pertama kali. Akun baru dapat ditambahkan di sheet Users pada spreadsheet akun privat.');
+ const head=pageIntro('Akun Manager','Admin menerbitkan kata sandi sementara; pengguna wajib menggantinya saat masuk pertama kali. Akun manager dan admin baru dapat ditambahkan dengan formulir di bawah.');
  if(USERS===null)return head+`<section class="card card-pad"><div class="empty"><strong>Memuat akun…</strong></div></section>`;
  const notice=TEMP_NOTICE?`<div class="pj-warn" style="margin-bottom:14px"><b>Kata sandi sementara untuk ${h(TEMP_NOTICE.name)}:</b> <code style="font-size:15px;font-weight:800">${h(TEMP_NOTICE.pw)}</code><br>Sampaikan langsung kepada yang bersangkutan. Kata sandi ini tidak akan ditampilkan lagi. <button class="btn small" data-pj="acc-dismiss" style="margin-left:8px">Tutup</button></div>`:'';
  const st=u=>!u.has_password?'Belum ada kata sandi':u.must_change?'Menunggu diganti':'Aktif';
- return head+notice+`<section class="card"><div class="acc-wrap"><div class="acc-row head"><span>NAMA</span><span>DEPARTEMEN</span><span>PLANT</span><span>AKUN</span><span>KATA SANDI</span></div>`+USERS.map(u=>`<div class="acc-row"><span><b>${h(u.name)}</b>${u.role==='admin'?' <span class="chip">Admin</span>':''}<br><span class="pj-meta">${u.last_login?'Terakhir masuk '+h(u.last_login):'Belum pernah masuk'}</span></span><span>${h(u.dept)}</span><span>${h(u.plant)}</span><span><button class="acc-st ${u.active?'on':''}" data-pj="acc-active" data-name="${h(u.name)}" data-on="${u.active?0:1}" ${u.role==='admin'?'disabled':''}>${u.active?'Aktif':'Nonaktif'}</button></span><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="pj-meta">${st(u)}</span>${u.reset_requested?'<span class="pj-badge pj-Perlu-revisi">Meminta reset</span>':''}${u.role==="admin"?"":`<button class="btn small" data-pj="acc-temp" data-name="${h(u.name)}">Buat kata sandi sementara</button>`}</span></div>`).join('')+`</div></section>`;
+ const addf=`<section class="card card-pad" style="margin-bottom:14px"><h3 class="card-heading">Tambah akun</h3><p class="card-note">Kata sandi sementara dibuat otomatis dan ditampilkan satu kali setelah akun dibuat.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end"><div class="field"><label>Nama pengguna</label><input id="acName" maxlength="40" autocomplete="off" placeholder="mis. Dicky 2"></div><div class="field"><label>Departemen</label><input id="acDept" maxlength="40" value="HSE"></div><div class="field"><label>Plant</label><select id="acPlant"><option>1 & 2</option><option>1</option><option>2</option></select></div><div class="field"><label>Peran</label><select id="acRole"><option value="admin">Admin</option><option value="manager">Manager</option></select></div><button class="btn primary" data-pj="acc-create">Buat akun</button></div></section>`;
+ return head+notice+addf+`<section class="card"><div class="acc-wrap"><div class="acc-row head"><span>NAMA</span><span>DEPARTEMEN</span><span>PLANT</span><span>AKUN</span><span>KATA SANDI</span></div>`+USERS.map(u=>`<div class="acc-row"><span><b>${h(u.name)}</b>${u.role==='admin'?' <span class="chip">Admin</span>':''}<br><span class="pj-meta">${u.last_login?'Terakhir masuk '+h(u.last_login):'Belum pernah masuk'}</span></span><span>${h(u.dept)}</span><span>${h(u.plant)}</span><span><button class="acc-st ${u.active?'on':''}" data-pj="acc-active" data-name="${h(u.name)}" data-on="${u.active?0:1}" ${SESSION&&u.name===SESSION.name?'disabled':''}>${u.active?'Aktif':'Nonaktif'}</button></span><span style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span class="pj-meta">${st(u)}</span>${u.reset_requested?'<span class="pj-badge pj-Perlu-revisi">Meminta reset</span>':''}${SESSION&&u.name===SESSION.name?"":`<button class="btn small" data-pj="acc-temp" data-name="${h(u.name)}">Buat kata sandi sementara</button>`}</span></div>`).join('')+`</div></section>`;
+}
+async function accCreate(){
+ const g=i=>(document.getElementById(i)?.value||'').trim(),name=g('acName');
+ if(name.length<3)return toast('Nama pengguna minimal 3 karakter.');
+ if(!confirm('Buat akun '+g('acRole')+' untuk "'+name+'"?'))return;
+ try{const j=await api('createUser',{name,dept:g('acDept'),plant:g('acPlant'),role:g('acRole')});TEMP_NOTICE={name:j.name,pw:j.temp_password};toast('Akun dibuat.');await loadUsers()}catch(e){toast('Gagal: '+e.message)}
 }
 async function accToggle(name,on){try{await api('setActive',{name,active:on});toast(on?'Akun diaktifkan.':'Akun dinonaktifkan.');await loadUsers()}catch(e){toast('Gagal: '+e.message)}}
 async function accTemp(name){
