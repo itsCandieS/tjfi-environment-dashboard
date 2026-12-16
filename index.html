@@ -4379,6 +4379,8 @@ async function fetchTab(name){
  if(!r.ok)throw new Error(name+': HTTP '+r.status);
  return r.text();
 }
+const TABERR={};
+async function fetchOpt(name){TABERR[name]='';try{const t=await fetchTab(name);const head=String(t).split(/\r?\n/)[0].slice(0,60);if(!/^\W*period\b/i.test(head)){TABERR[name]='tab belum terbit atau bukan tab yang benar (baris pertama: '+head+')';return''}return t}catch(e){TABERR[name]=e.message+' (tab belum dipublikasikan ke web?)';return''}}
 function setBadge(){
  let b=document.getElementById('liveBadge');
  if(!b){b=document.createElement('div');b.id='liveBadge';b.title='Klik untuk memuat ulang dari Google Sheet';b.onclick=()=>loadLive(true);
@@ -4395,7 +4397,7 @@ async function loadLive(manual){
 async function loadLive_(manual){
  LIVE_STATUS={mode:'memuat',at:'',msg:''};setBadge();
  try{
-  const [tm,th,tk,tg,tp]=await Promise.all([fetchTab('monitoring'),fetchTab('harian'),fetchTab('kaizen'),fetchTab('gasproses').catch(()=>''),fetchTab('produksi').catch(()=>'')]);
+  const [tm,th,tk,tg,tp]=await Promise.all([fetchTab('monitoring'),fetchTab('harian'),fetchTab('kaizen'),fetchOpt('gasproses'),fetchOpt('produksi')]);
   const src=parseAll(tm,th,tk,tg,tp);mergePending(src);
   applyData(src,false);
   if(!db.records.length)throw new Error('tab Monitoring tidak berisi data yang dikenali');
@@ -4620,7 +4622,7 @@ function gasRows(){
 function gasSeries(rows,fy,upto,fn){const a=[];for(let m=1;m<=upto;m++){const r=rows.find(x=>x.fy===fy&&x.idx===m);a.push(r?fn(r):null)}return a}
 function gas(){
  const rows=gasRows(),fy=ui.year,mo=ui.month,intro=pageIntro('Gas per Proses','Konsumsi gas alam PGN per proses (forging, heat treatment, molding, preheating), intensitas m³/ton, dan biaya gas.');
- if(!rows.length)return intro+`<section class="card card-pad">${empty('Belum ada data. Pastikan tab GasProses di Google Sheet sudah ada dan dipublikasikan (File → Bagikan → Publikasikan ke web).')}</section>`;
+ if(!rows.length)return intro+`<section class="card card-pad">${empty('Belum ada data. Pastikan tab GasProses di Google Sheet sudah ada dan dipublikasikan (File → Bagikan → Publikasikan ke web).'+(TABERR.gasproses?' Penyebab: '+TABERR.gasproses:''))}</section>`;
  const cur=rows.filter(r=>r.fy===fy&&r.idx<=mo),sum=k=>cur.reduce((a,r)=>a+r[k],0),div=(a,b)=>b>0?a/b:NaN;
  const tFm=sum('fm'),tFt=sum('ft'),tHm=sum('hm'),tHt=sum('ht'),tM=sum('pgn'),tRp=sum('rp'),tT=sum('ton');
  const last=cur[cur.length-1],prev=last&&rows[rows.indexOf(last)-1];
@@ -4656,7 +4658,7 @@ function pcsSeries(rows,pid,fy,upto,key,den){const a=[];for(let m=1;m<=upto;m++)
 function pcsAgg(rows,pid,fy,upto,key,den){let e=0,q=0;for(let m=1;m<=upto;m++){const r=rows.find(x=>x.fy===fy&&x.idx===m),v=recVal(pid,fy,m,key);if(r&&Number.isFinite(r[den])&&Number.isFinite(v)){e+=v;q+=r[den]}}return{e,q,i:q?e/q:NaN}}
 function pcs(){
  const rows=prodRows(),fy=ui.year,mo=ui.month,intro=pageIntro('Energi per Pcs','Berapa kWh listrik dan m³ gas yang dipakai untuk tiap pcs produksi. Data produksi dari tab Produksi di Google Sheet.');
- if(!rows.length)return intro+`<section class="card card-pad">${empty('Belum ada data produksi. Pastikan tab Produksi di Google Sheet sudah ada dan dipublikasikan (File → Bagikan → Publikasikan ke web).')}</section>`;
+ if(!rows.length)return intro+`<section class="card card-pad">${empty('Belum ada data produksi. Pastikan tab Produksi di Google Sheet sudah ada dan dipublikasikan (File → Bagikan → Publikasikan ke web).'+(TABERR.produksi?' Penyebab: '+TABERR.produksi:''))}</section>`;
  const s1=ui.plant==='all'||ui.plant==='p-1',s2=ui.plant==='all'||ui.plant==='p-2',lab=MONTHS.slice(0,Math.max(mo,1));
  const card=(l,v,u,sub='')=>`<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div>${sub?`<div class="card-note" style="margin-top:4px">${sub}</div>`:''}</div>`;
  const aE=pcsAgg(rows,'p-1',fy,mo,'electricity','p1'),aG=pcsAgg(rows,'p-1',fy,mo,'gas','forg'),aG1=pcsAgg(rows,'p-1',fy,mo,'gas','p1'),a2=pcsAgg(rows,'p-2',fy,mo,'electricity','p2');
