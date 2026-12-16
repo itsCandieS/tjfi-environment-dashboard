@@ -4608,8 +4608,47 @@ async function loadAllKz(quiet){try{KZ_ALL=(await api('listKaizen',{},true,!!qui
 async function loadUsers(){try{USERS=(await api('listUsers',{})).users}catch(e){USERS=[];toast('Gagal memuat akun: '+e.message)}updatePjBadge();if(ui.page==='akun')render()}
 function updatePjBadge(){const b=document.getElementById('pjBadge');if(!b)return;const n=(KZ_ALL||[]).filter(x=>x.status==='Diajukan').length,r=(USERS||[]).filter(x=>x.reset_requested).length;b.hidden=!n;b.textContent=n;const c=document.getElementById('accBadge');if(c){c.hidden=!r;c.textContent=r}}
 
-/* ===== Gas per Proses (tab GasProses) ===== */
-const GAS_PROC=[['forging','Forging',0],['ht','Heat Treatment',1]];
+/* ===== Gas per Proses & Energi per Pcs ===== */
+const GREY='#a6beb1';
+function lineChart(series,o={}){
+ const labels=o.labels||MONTHS,n=labels.length,dec=o.dec??1,W=760,H=o.h||285,L=60,R=22,T=24,B=34,pw=W-L-R,ph=H-T-B,vl=o.valueLabels===undefined?0:o.valueLabels,unit=o.unit||'';
+ series=series.filter(s=>s.values.some(Number.isFinite));
+ if(!series.length)return '<div class="no-data-graph">Belum tersedia data untuk periode yang dipilih.</div>';
+ const vals=series.flatMap(s=>s.values.filter(Number.isFinite));
+ let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn)*.2||Math.abs(mx)*.1||1;mn=Math.max(0,mn-pad);mx+=pad;
+ const X=i=>L+(n>1?pw*i/(n-1):pw/2),Y=v=>T+ph-(v-mn)/(mx-mn)*ph;
+ let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(o.label||'Grafik garis')}">`;
+ for(let j=0;j<5;j++){const v=mx-(mx-mn)*j/4,yy=T+j*ph/4;g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e8efeb" stroke-dasharray="${j===4?'0':'4 4'}"/><text x="${L-9}" y="${yy+4}" text-anchor="end" font-size="11" fill="#94a59c">${nf(v,dec)}</text>`}
+ labels.forEach((l,i)=>{g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6f847b">${h(l)}</text>`});
+ series.forEach((s,k)=>{
+  let d='',pen=false;
+  s.values.forEach((v,i)=>{if(Number.isFinite(v)){d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' ';pen=true}else pen=false});
+  g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dashed?2:2.8}" ${s.dashed?'stroke-dasharray="6 5" opacity=".85"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
+  s.values.forEach((v,i)=>{if(!Number.isFinite(v))return;
+   g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${s.dashed?2.8:4}" fill="${s.dashed?'#fff':s.color}" stroke="${s.color}" stroke-width="2"><title>${h(s.name)} · ${h(labels[i])}: ${nf(v,dec)} ${h(unit)}</title></circle>`;
+   if(!s.dashed&&k===vl&&n<=12)g+=`<text x="${X(i)}" y="${Y(v)-9}" text-anchor="middle" font-size="10" font-weight="700" fill="#33463e">${nf(v,dec)}</text>`});
+ });
+ g+='</svg>';
+ const lg=`<div style="display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 8px;font-size:12px;color:#51665d">${series.map(s=>`<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:20px;height:0;border-top:3px ${s.dashed?'dashed':'solid'} ${s.color};display:inline-block"></i>${h(s.name)}</span>`).join('')}</div>`;
+ return `<div class="chart-wrap">${lg}${g}</div>`;
+}
+function dBadge(c,p,lowerGood=true,label){
+ if(!Number.isFinite(c)||!Number.isFinite(p)||!p)return '';
+ const d=(c-p)/p*100,neutral=Math.abs(d)<.5,good=lowerGood?d<0:d>0;
+ const bg=neutral?'#eef1f5':good?'#e3f4e8':'#fde8e8',fg=neutral?'#556':good?'#1e7a3c':'#b42318';
+ return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${bg};color:${fg}">${neutral?'≈':d>0?'▲':'▼'} ${fmt(Math.abs(d),1)}% ${h(label||'')}</span>`;
+}
+function kpi(l,v,u,sub='',badge=''){return `<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div>${badge?`<div style="margin-top:6px">${badge}</div>`:''}${sub?`<div class="card-note" style="margin-top:6px">${sub}</div>`:''}</div>`}
+function insights(items){items=items.filter(Boolean);return items.length?`<div class="notice" style="background:#eef6f1;border-color:#cfe3d7;color:#25473a"><b>Ringkasan otomatis</b><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6">${items.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
+function bestWorst(vals,name,dec,unit){
+ const a=vals.map((v,i)=>({v,i})).filter(x=>Number.isFinite(x.v));if(a.length<2)return '';
+ const lo=a.reduce((m,x)=>x.v<m.v?x:m),hi=a.reduce((m,x)=>x.v>m.v?x:m);
+ return `${name}: paling hemat <b>${MONTHS[lo.i]}</b> (${nf(lo.v,dec)} ${unit}), paling boros <b>${MONTHS[hi.i]}</b> (${nf(hi.v,dec)} ${unit}).`;
+}
+function shade(v,lo,hi){if(!Number.isFinite(v)||lo===hi)return '';return v===lo?'background:#e3f4e8;':v===hi?'background:#fde8e8;':''}
+const dv=(a,b)=>b>0?a/b:NaN;
+
+/* ---------- Gas per Proses ---------- */
 function gasRows(){
  const out=[];
  for(const r of (LAST&&LAST.gas)||[]){
@@ -4619,59 +4658,115 @@ function gasRows(){
  }
  return out.sort((a,b)=>a.fy-b.fy||a.idx-b.idx);
 }
+function gasAgg(rows,fy,idxs){
+ const r=rows.filter(x=>x.fy===fy&&idxs.includes(x.idx)),S=k=>r.reduce((a,x)=>a+x[k],0);
+ const a={n:r.length,pgn:S('pgn'),rp:S('rp'),fm:S('fm'),ft:S('ft'),frp:S('frp'),hm:S('hm'),ht:S('ht'),hrp:S('hrp'),mm:S('mm'),mrp:S('mrp'),pm:S('pm'),prp:S('prp'),ton:S('ton'),c2:S('c2')};
+ a.iF=dv(a.fm,a.ft);a.iH=dv(a.hm,a.ht);a.iT=dv(a.fm+a.hm,a.ft+a.ht);a.rpm=dv(a.rp,a.pgn);a.rpt=dv(a.rp,a.fm+a.hm>0?a.ft+a.ht:0);
+ return a;
+}
 function gasSeries(rows,fy,upto,fn){const a=[];for(let m=1;m<=upto;m++){const r=rows.find(x=>x.fy===fy&&x.idx===m);a.push(r?fn(r):null)}return a}
 function gas(){
- const rows=gasRows(),fy=ui.year,mo=ui.month,intro=pageIntro('Gas per Proses','Konsumsi gas alam PGN per proses (forging, heat treatment, molding, preheating), intensitas m³/ton, dan biaya gas.');
+ const rows=gasRows(),fy=ui.year,mo=ui.month,intro=pageIntro('Gas per Proses','Konsumsi gas alam PGN per proses (forging, heat treatment, molding, preheating): intensitas m³/ton, harga, dan biaya.');
  if(!rows.length)return intro+`<section class="card card-pad">${empty('Belum ada data. Pastikan tab GasProses di Google Sheet sudah ada dan dipublikasikan (File → Bagikan → Publikasikan ke web).'+(TABERR.gasproses?' Penyebab: '+TABERR.gasproses:''))}</section>`;
- const cur=rows.filter(r=>r.fy===fy&&r.idx<=mo),sum=k=>cur.reduce((a,r)=>a+r[k],0),div=(a,b)=>b>0?a/b:NaN;
- const tFm=sum('fm'),tFt=sum('ft'),tHm=sum('hm'),tHt=sum('ht'),tM=sum('pgn'),tRp=sum('rp'),tT=sum('ton');
- const last=cur[cur.length-1],prev=last&&rows[rows.indexOf(last)-1];
- const card=(l,v,u,sub='')=>`<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div>${sub?`<div class="card-note" style="margin-top:4px">${sub}</div>`:''}</div>`;
- const iF=div(tFm,tFt),iH=div(tHm,tHt),iT=div(tFm+tHm,tT);
- const lastI=last?div(last.fm+last.hm,last.ft+last.ht):NaN,prevI=prev?div(prev.fm+prev.hm,prev.ft+prev.ht):NaN;
- const delta=Number.isFinite(lastI)&&Number.isFinite(prevI)?` · ${lastI-prevI>=0?'▲':'▼'} ${fmt(Math.abs(lastI-prevI),1)} vs bulan lalu`:'';
- const lab=MONTHS.slice(0,Math.max(mo,1));
- const sI=(a,b)=>gasSeries(rows,fy,mo,r=>div(r[a],r[b])),sPrevI=(a,b)=>gasSeries(rows,fy-1,mo,r=>div(r[a],r[b]));
- const body=cur.slice().reverse().map(r=>`<tr><td style="white-space:nowrap">${h(r.period)}</td><td>${nf(r.pgn)}${r.c2?`<small style="color:#94a59c"> (+${nf(r.c2)} kontrak 2)</small>`:''}</td><td>${nf(r.fm)}</td><td>${fmt(r.ft,1)}</td><td><b>${fmt(div(r.fm,r.ft),1)}</b></td><td>${nf(r.hm)}</td><td>${fmt(r.ht,1)}</td><td><b>${fmt(div(r.hm,r.ht),1)}</b></td><td>${fmt(r.mm,0)}</td><td>${nf(r.pm)}</td><td><b>${fmt(div(r.fm+r.hm,r.ft+r.ht),1)}</b></td><td>${nf(r.rp/1e6,1)}</td></tr>`).join('');
- const hasPrev=rows.some(r=>r.fy===fy-1);
+ const all=Array.from({length:12},(_,i)=>i+1),upto=Array.from({length:mo},(_,i)=>i+1);
+ const cur=rows.filter(r=>r.fy===fy&&r.idx<=mo);
+ if(!cur.length)return intro+`<section class="card card-pad">${empty('Belum ada data gas proses untuk FY'+fy+' s.d. bulan terpilih. Data tersedia mulai FY2023 (Okt 2023).')}</section>`;
+ const A=gasAgg(rows,fy,upto),common=cur.map(r=>r.idx).filter(i=>rows.some(x=>x.fy===fy-1&&x.idx===i)),A1=gasAgg(rows,fy,common),A0=gasAgg(rows,fy-1,common);
+ const cmp=common.length?`vs FY${fy-1} (${common.length} bln sama)`:'';
+ const lab=MONTHS.slice(0,mo);
+ const sT=gasSeries(rows,fy,mo,r=>dv(r.fm+r.hm,r.ft+r.ht)),sF=gasSeries(rows,fy,mo,r=>dv(r.fm,r.ft)),sH=gasSeries(rows,fy,mo,r=>dv(r.hm,r.ht)),sP=gasSeries(rows,fy-1,mo,r=>dv(r.fm+r.hm,r.ft+r.ht));
+ const last=cur[cur.length-1],prevRow=rows[rows.indexOf(last)-1];
+ const lastI=dv(last.fm+last.hm,last.ft+last.ht),prevI=prevRow?dv(prevRow.fm+prevRow.hm,prevRow.ft+prevRow.ht):NaN;
+ const cards=kpi('Intensitas total',fmt(A.iT,1),'m³/ton',`${nf(A.fm+A.hm)} m³ ÷ ${nf(A.ft+A.ht)} ton`,dBadge(A1.iT,A0.iT,true,cmp))
+  +kpi('Forging',fmt(A.iF,1),'m³/ton',`${nf(A.fm)} m³ · ${nf(A.ft)} ton`,dBadge(A1.iF,A0.iF,true,cmp))
+  +kpi('Heat Treatment',fmt(A.iH,1),'m³/ton',`${nf(A.hm)} m³ · ${nf(A.ht)} ton`,dBadge(A1.iH,A0.iH,true,cmp))
+  +kpi('Biaya gas',nf(A.rp/1e6,1),'juta Rp',`Rp ${nf(A.rpm)} / m³ · Rp ${nf(A.rpt)} / ton`,dBadge(A1.rp,A0.rp,true,cmp))
+  +kpi('Gas PGN',nf(A.pgn),'m³',`Bulan ${h(last.period)}: ${fmt(lastI,1)} m³/ton`,Number.isFinite(prevI)?dBadge(lastI,prevI,true,'vs bulan lalu'):'');
+ const ins=insights([
+  `Intensitas gas total FY${fy} (${cur.length} bulan) <b>${fmt(A.iT,1)} m³/ton</b>`+(common.length&&Number.isFinite(A0.iT)?`, ${A1.iT<=A0.iT?'lebih hemat':'lebih boros'} <b>${fmt(Math.abs(A1.iT-A0.iT),1)} m³/ton</b> dibanding FY${fy-1} pada bulan yang sama (${fmt(A0.iT,1)}).`:'.'),
+  bestWorst(sT,'Intensitas total',1,'m³/ton'),
+  Number.isFinite(A.iF)&&Number.isFinite(A.iH)?`Forging memakai ${fmt(A.iF,1)} m³/ton dan Heat Treatment ${fmt(A.iH,1)} m³/ton; selisih ${fmt(Math.abs(A.iF-A.iH),1)} m³/ton (${A.iF>A.iH?'forging lebih boros':'heat treatment lebih boros'}).`:'',
+  common.length&&Number.isFinite(A0.rpm)?`Harga rata-rata gas Rp ${nf(A1.rpm)}/m³ (${A1.rpm>=A0.rpm?'naik':'turun'} ${fmt(Math.abs(A1.rpm-A0.rpm)/A0.rpm*100,1)}% dari Rp ${nf(A0.rpm)}/m³ di FY${fy-1}).`:'',
+  A.c2>0?`Sejak Sep 2026 ada kontrak gas ke-2 (harga USD) yang menambah ${nf(A.c2)} m³ pada total PGN FY${fy}.`:''
+ ]);
+ const procs=[['Forging',A.fm,A.ft,A.frp,COLORS[0]],['Heat Treatment',A.hm,A.ht,A.hrp,COLORS[1]],['Molding',A.mm,0,A.mrp,COLORS[2]],['Preheating / selisih',A.pm,0,A.prp,COLORS[3]]];
+ const tm=procs.reduce((a,p)=>a+p[1],0),tr=procs.reduce((a,p)=>a+p[3],0);
+ const bar=(pct,c)=>`<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:60px;height:8px;background:#e8efeb;border-radius:6px"><div style="width:${Math.min(100,pct).toFixed(1)}%;height:8px;background:${c};border-radius:6px"></div></div><b style="min-width:44px;text-align:right">${fmt(pct,1)}%</b></div>`;
+ const ptable=`<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Proses</th><th>Gas (m³)</th><th style="min-width:150px">Porsi gas</th><th>Produk (ton)</th><th>m³/ton</th><th>Biaya (juta Rp)</th><th style="min-width:150px">Porsi biaya</th><th>Rp/m³</th><th>Rp/ton</th></tr></thead><tbody>${procs.map(p=>`<tr><td><b><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${p[4]};margin-right:7px"></i>${p[0]}</b></td><td>${nf(p[1])}</td><td>${bar(dv(p[1],tm)*100,p[4])}</td><td>${p[2]?fmt(p[2],1):'—'}</td><td><b>${p[2]?fmt(dv(p[1],p[2]),1):'—'}</b></td><td>${fmt(p[3]/1e6,1)}</td><td>${bar(dv(p[3],tr)*100,p[4])}</td><td>${p[1]?nf(dv(p[3],p[1])):'—'}</td><td>${p[2]?nf(dv(p[3],p[2])):'—'}</td></tr>`).join('')}<tr style="font-weight:700"><td>Total</td><td>${nf(tm)}</td><td></td><td>${fmt(A.ft+A.ht,1)}</td><td>${fmt(A.iT,1)}</td><td>${fmt(tr/1e6,1)}</td><td></td><td>${nf(dv(tr,tm))}</td><td>${nf(A.rpt)}</td></tr></tbody></table></div>`;
+ const fys=[...new Set(rows.map(r=>r.fy))].sort((a,b)=>b-a);
+ const fyTable=`<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Tahun fiskal</th><th>Bulan</th><th>Gas (m³)</th><th>Produk (ton)</th><th>Forging m³/ton</th><th>HT m³/ton</th><th>Total m³/ton</th><th>Biaya (juta Rp)</th><th>Rp/m³</th><th>Rp/ton</th></tr></thead><tbody>${fys.map(y=>{const g=gasAgg(rows,y,upto);if(!g.n)return '';return `<tr${y===fy?' style="background:#f1f8f4;font-weight:600"':''}><td>FY${y}</td><td>${g.n}${g.n<mo?' <small style="color:#94a59c">(sebagian)</small>':''}</td><td>${nf(g.pgn)}</td><td>${fmt(g.ft+g.ht,1)}</td><td>${fmt(g.iF,1)}</td><td>${fmt(g.iH,1)}</td><td><b>${fmt(g.iT,1)}</b></td><td>${fmt(g.rp/1e6,1)}</td><td>${nf(g.rpm)}</td><td>${nf(g.rpt)}</td></tr>`}).join('')}</tbody></table></div>`;
+ const tI=cur.map(r=>dv(r.fm+r.hm,r.ft+r.ht)),lo=Math.min(...tI.filter(Number.isFinite)),hi=Math.max(...tI.filter(Number.isFinite));
+ const mrows=cur.slice().reverse().map(r=>{const t=dv(r.fm+r.hm,r.ft+r.ht);return `<tr><td style="white-space:nowrap"><b>${h(r.period)}</b></td><td>${nf(r.pgn)}${r.c2?`<small style="color:#94a59c"> (+${nf(r.c2)} kontrak 2)</small>`:''}</td><td>${nf(r.fm)}</td><td>${fmt(r.ft,1)}</td><td><b>${fmt(dv(r.fm,r.ft),1)}</b></td><td>${nf(r.hm)}</td><td>${fmt(r.ht,1)}</td><td><b>${fmt(dv(r.hm,r.ht),1)}</b></td><td style="${shade(t,lo,hi)}"><b>${fmt(t,1)}</b></td><td>${nf(r.mm)}</td><td>${nf(r.pm)}</td><td>${fmt(r.rp/1e6,1)}</td><td>${nf(dv(r.rp,r.pgn))}</td><td>${nf(dv(r.rp,r.ft+r.ht))}</td></tr>`}).join('');
  return `${intro}
- <div class="metric-compact">${card('Gas PGN YTD',nf(tM),'m³')}${card('Biaya gas YTD',nf(tRp/1e6,1),'juta Rp',`≈ Rp ${nf(div(tRp,tM),0)} / m³`)}${card('Intensitas total',fmt(iT,1),'m³/ton',last?`Bulan ${h(last.period)}: ${fmt(lastI,1)}${delta}`:'')}${card('Forging',fmt(iF,1),'m³/ton',`${nf(tFm)} m³ · ${fmt(tFt,0)} ton`)}${card('Heat Treatment',fmt(iH,1),'m³/ton',`${nf(tHm)} m³ · ${fmt(tHt,0)} ton`)}</div>
- <section class="card card-pad section-space">${header('Intensitas Gas per Proses','m³ gas per ton produk · tahun fiskal terpilih'+(hasPrev?' (batang pudar = tahun fiskal sebelumnya, total)':''))}<div class="chart-wrap">${chart([{name:'Forging',values:sI('fm','ft'),color:COLORS[0]},{name:'Heat Treatment',values:sI('hm','ht'),color:COLORS[1]},{name:'Total FY-1',values:sPrevI2(rows,fy-1,mo),color:'#a6beb1',dashed:true}],'m³/ton',{labels:lab,dec:0})}</div><p class="footnote">Hijau = Forging, biru = Heat Treatment, abu-abu = total FY sebelumnya. Intensitas lebih rendah = lebih hemat gas.</p></section>
- <div class="two-col section-space"><section class="card card-pad">${header('Konsumsi Gas Bulanan','m³ · total PGN')}<div class="chart-wrap">${chart([{name:'FY terpilih',values:gasSeries(rows,fy,mo,r=>r.pgn),color:COLORS[0]},{name:'FY sebelumnya',values:gasSeries(rows,fy-1,mo,r=>r.pgn),color:'#a6beb1',dashed:true}],'m³',{labels:lab,dec:0})}</div></section><section class="card card-pad">${header('Biaya Gas Bulanan','juta Rupiah · tagihan PGN')}<div class="chart-wrap">${chart([{name:'FY terpilih',values:gasSeries(rows,fy,mo,r=>r.rp/1e6),color:COLORS[2]},{name:'FY sebelumnya',values:gasSeries(rows,fy-1,mo,r=>r.rp/1e6),color:'#a6beb1',dashed:true}],'juta Rp',{labels:lab,dec:0})}</div></section></div>
- <section class="card card-pad section-space">${header('Rincian per Bulan','Sumber: laporan PGN gas consumption bulanan (tab GasProses)')}${cur.length?`<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Periode</th><th>PGN (m³)</th><th>Forging (m³)</th><th>Forging (ton)</th><th>m³/ton</th><th>HT (m³)</th><th>HT (ton)</th><th>m³/ton</th><th>Molding (m³)</th><th>Preheat (m³)</th><th>Total m³/ton</th><th>Biaya (juta Rp)</th></tr></thead><tbody>${body}</tbody></table></div>`:empty('Belum ada data gas proses untuk tahun fiskal ini')}</section>
- <div class="notice">Data proses tersedia mulai Okt 2023 (FY2023); FY2022 belum tersedia. Total ton = forging + heat treatment (bagian yang melewati dua proses terhitung dua kali, wajar untuk intensitas per proses). Sejak Sep 2026 ada kontrak gas ke-2 yang menambah m³ pada total PGN. Tidak mengubah perhitungan emisi.</div>`;
+ <div class="metric-compact">${cards}</div>
+ ${ins}
+ <section class="card card-pad section-space">${header('Intensitas Gas per Proses','m³ gas per ton produk, per bulan · garis putus-putus = total FY'+(fy-1)+'. Makin rendah makin hemat.')}${lineChart([{name:'Total FY'+fy,values:sT,color:'#33463e'},{name:'Forging',values:sF,color:COLORS[0]},{name:'Heat Treatment',values:sH,color:COLORS[1]},{name:'Total FY'+(fy-1),values:sP,color:GREY,dashed:true}],{labels:lab,dec:1,unit:'m³/ton',h:300,label:'Intensitas gas per proses'})}</section>
+ <div class="section-space" style="display:grid;grid-template-columns:1fr;gap:18px"><section class="card card-pad">${header('Konsumsi Gas Bulanan','m³ PGN · batang pudar = FY sebelumnya')}<div class="chart-wrap">${chart([{name:'FY'+fy,values:gasSeries(rows,fy,mo,r=>r.pgn),color:COLORS[0]},{name:'FY'+(fy-1),values:gasSeries(rows,fy-1,mo,r=>r.pgn),color:GREY,dashed:true}],'m³',{labels:lab,dec:0})}</div></section>
+ <section class="card card-pad">${header('Harga Rata-rata Gas','Rp per m³ (tagihan ÷ volume)')}${lineChart([{name:'FY'+fy,values:gasSeries(rows,fy,mo,r=>dv(r.rp,r.pgn)),color:COLORS[2]},{name:'FY'+(fy-1),values:gasSeries(rows,fy-1,mo,r=>dv(r.rp,r.pgn)),color:GREY,dashed:true}],{labels:lab,dec:0,unit:'Rp/m³',valueLabels:0,label:'Harga gas'})}</section></div>
+ <div class="section-space" style="display:grid;grid-template-columns:1fr;gap:18px"><section class="card card-pad">${header('Biaya Gas Bulanan','juta Rp · tagihan PGN')}<div class="chart-wrap">${chart([{name:'FY'+fy,values:gasSeries(rows,fy,mo,r=>r.rp/1e6),color:COLORS[2]},{name:'FY'+(fy-1),values:gasSeries(rows,fy-1,mo,r=>r.rp/1e6),color:GREY,dashed:true}],'juta Rp',{labels:lab,dec:0})}</div></section>
+ <section class="card card-pad">${header('Produk per Bulan','ton (forging + heat treatment)')}<div class="chart-wrap">${chart([{name:'FY'+fy,values:gasSeries(rows,fy,mo,r=>r.ft+r.ht),color:COLORS[1]},{name:'FY'+(fy-1),values:gasSeries(rows,fy-1,mo,r=>r.ft+r.ht),color:GREY,dashed:true}],'ton',{labels:lab,dec:0})}</div></section></div>
+ <section class="card card-pad section-space">${header('Pembagian per Proses','Porsi gas dan biaya tiap proses · FY'+fy+' s.d. bulan terpilih')}${ptable}</section>
+ <section class="card card-pad section-space">${header('Perbandingan Tahun Fiskal','Periode yang sama (bulan 1 sampai '+mo+' tiap tahun fiskal) · FY dengan data sebagian ditandai')}${fyTable}</section>
+ <section class="card card-pad section-space">${header('Rincian per Bulan','Hijau = intensitas total terendah, merah = tertinggi · sumber: laporan PGN bulanan (tab GasProses)')}<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Periode</th><th>PGN (m³)</th><th>Forging (m³)</th><th>Forging (ton)</th><th>Forging m³/ton</th><th>HT (m³)</th><th>HT (ton)</th><th>HT m³/ton</th><th>Total m³/ton</th><th>Molding (m³)</th><th>Preheat (m³)</th><th>Biaya (juta Rp)</th><th>Rp/m³</th><th>Rp/ton</th></tr></thead><tbody>${mrows}</tbody></table></div></section>
+ <div class="notice">Data proses tersedia mulai Okt 2023 (FY2023); FY2022 belum tersedia. Total ton = forging + heat treatment, sehingga part yang melewati dua proses terhitung dua kali (wajar untuk intensitas per proses). Sejak Sep 2026 ada kontrak gas ke-2 yang menambah m³ dan biaya pada total PGN. Halaman ini tidak mengubah perhitungan emisi.</div>`;
 }
-function sPrevI2(rows,fy,mo){return gasSeries(rows,fy,mo,r=>(r.ft+r.ht)>0?(r.fm+r.hm)/(r.ft+r.ht):null)}
 
-/* ===== Energi per Pcs (tab Produksi + data energi Monitoring) ===== */
+/* ---------- Energi per Pcs ---------- */
 function prodRows(){
  const out=[],z=v=>{const n=NUM(v);return n>0?n:NaN};
  for(const r of (LAST&&LAST.prod)||[]){
   const m=String(r.period||'').match(/^(\d{4})-(\d{2})/);if(!m)continue;
   const cal=+m[2],idx=cal>=4?cal-3:cal+9,fy=Math.round(NUM(r.fiscal_year))||(cal>=4?+m[1]:+m[1]-1);
-  out.push({fy,idx,period:r.period,p1:z(r.total_p1),forg:z(r.forging),p2:z(r.total_p2)});
+  out.push({fy,idx,period:r.period,p1:z(r.total_p1),forg:z(r.forging),cast:z(r.casting),mfg:z(r.machining_forging),fin:z(r.finishing),p2:z(r.total_p2)});
  }
  return out;
 }
 function recVal(pid,fy,idx,key){const r=db.records.find(x=>x.plantId===pid&&x.period===fy+'-'+pad2(idx));return r&&r[key]>0?r[key]:NaN}
-function pcsSeries(rows,pid,fy,upto,key,den){const a=[];for(let m=1;m<=upto;m++){const r=rows.find(x=>x.fy===fy&&x.idx===m),e=recVal(pid,fy,m,key);a.push(r&&Number.isFinite(r[den])&&Number.isFinite(e)?e/r[den]:null)}return a}
-function pcsAgg(rows,pid,fy,upto,key,den){let e=0,q=0;for(let m=1;m<=upto;m++){const r=rows.find(x=>x.fy===fy&&x.idx===m),v=recVal(pid,fy,m,key);if(r&&Number.isFinite(r[den])&&Number.isFinite(v)){e+=v;q+=r[den]}}return{e,q,i:q?e/q:NaN}}
+function prodAt(rows,fy,m){return rows.find(x=>x.fy===fy&&x.idx===m)}
+function pcsOk(rows,pid,fy,m,key,den){const r=prodAt(rows,fy,m);return !!r&&Number.isFinite(r[den])&&Number.isFinite(recVal(pid,fy,m,key))}
+function pcsSeries(rows,pid,fy,upto,key,den){const a=[];for(let m=1;m<=upto;m++){a.push(pcsOk(rows,pid,fy,m,key,den)?recVal(pid,fy,m,key)/prodAt(rows,fy,m)[den]:null)}return a}
+function pcsAgg(rows,pid,fy,idxs,key,den){let e=0,q=0,n=0;for(const m of idxs){if(pcsOk(rows,pid,fy,m,key,den)){e+=recVal(pid,fy,m,key);q+=prodAt(rows,fy,m)[den];n++}}return{e,q,n,i:q?e/q:NaN}}
 function pcs(){
- const rows=prodRows(),fy=ui.year,mo=ui.month,intro=pageIntro('Energi per Pcs','Berapa kWh listrik dan m³ gas yang dipakai untuk tiap pcs produksi. Data produksi dari tab Produksi di Google Sheet.');
+ const rows=prodRows(),fy=ui.year,mo=ui.month,intro=pageIntro('Energi per Pcs','Berapa kWh listrik dan m³ gas yang dipakai untuk tiap pcs produksi. Data produksi dari tab Produksi, energi dari tab Monitoring.');
  if(!rows.length)return intro+`<section class="card card-pad">${empty('Belum ada data produksi. Pastikan tab Produksi di Google Sheet sudah ada dan dipublikasikan (File → Bagikan → Publikasikan ke web).'+(TABERR.produksi?' Penyebab: '+TABERR.produksi:''))}</section>`;
- const s1=ui.plant==='all'||ui.plant==='p-1',s2=ui.plant==='all'||ui.plant==='p-2',lab=MONTHS.slice(0,Math.max(mo,1));
- const card=(l,v,u,sub='')=>`<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div>${sub?`<div class="card-note" style="margin-top:4px">${sub}</div>`:''}</div>`;
- const aE=pcsAgg(rows,'p-1',fy,mo,'electricity','p1'),aG=pcsAgg(rows,'p-1',fy,mo,'gas','forg'),aG1=pcsAgg(rows,'p-1',fy,mo,'gas','p1'),a2=pcsAgg(rows,'p-2',fy,mo,'electricity','p2');
- const pE=pcsAgg(rows,'p-1',fy-1,mo,'electricity','p1'),pG=pcsAgg(rows,'p-1',fy-1,mo,'gas','forg');
- const dl=(c,p,d)=>Number.isFinite(c)&&Number.isFinite(p)&&p>0?` · ${c>=p?'▲':'▼'} ${fmt(Math.abs(c-p)/p*100,1)}% vs FY${fy-1}`:'';
- const cards=(s1?card('Listrik Plant 1',fmt(aE.i,3),'kWh/pcs',`${nf(aE.e)} kWh ÷ ${nf(aE.q)} pcs${dl(aE.i,pE.i)}`)+card('Gas Plant 1 · per pcs forging',fmt(aG.i,3),'m³/pcs',`${nf(aG.e)} m³ ÷ ${nf(aG.q)} pcs${dl(aG.i,pG.i)}`)+card('Gas Plant 1 · per pcs total',fmt(aG1.i,3),'m³/pcs'):'')+(s2?card('Listrik Plant 2',fmt(a2.i,3),'kWh/pcs',a2.q?`${nf(a2.e)} kWh ÷ ${nf(a2.q)} pcs (assembly)`:'Data produksi Plant 2 baru ada mulai Apr 2026'):'');
- const ch=(t,sub,pid,key,den,col)=>`<section class="card card-pad">${header(t,sub)}<div class="chart-wrap">${chart([{name:'FY'+fy,values:pcsSeries(rows,pid,fy,mo,key,den),color:col},{name:'FY'+(fy-1),values:pcsSeries(rows,pid,fy-1,mo,key,den),color:'#a6beb1',dashed:true}],'/pcs',{labels:lab,dec:3})}</div></section>`;
- const charts=(s1?`<div class="two-col section-space">${ch('Listrik per Pcs · Plant 1','kWh ÷ total produksi Plant 1 · batang pudar = FY sebelumnya','p-1','electricity','p1',COLORS[2])}${ch('Gas per Pcs Forging · Plant 1','m³ PGN ÷ pcs lini Forging','p-1','gas','forg',COLORS[0])}</div>`:'')+(s2?`<div class="section-space">${ch('Listrik per Pcs · Plant 2','kWh ÷ total pcs Assembly Line · data mulai Apr 2026','p-2','electricity','p2',COLORS[1])}</div>`:'');
- const cur=rows.filter(r=>r.fy===fy&&r.idx<=mo).reverse();
+ const s1=ui.plant==='all'||ui.plant==='p-1',s2=ui.plant==='all'||ui.plant==='p-2',lab=MONTHS.slice(0,mo),upto=Array.from({length:mo},(_,i)=>i+1);
+ const common=(pid,key,den)=>upto.filter(m=>pcsOk(rows,pid,fy,m,key,den)&&pcsOk(rows,pid,fy-1,m,key,den));
+ const metric=(pid,key,den)=>{const c=common(pid,key,den);return{A:pcsAgg(rows,pid,fy,upto,key,den),a1:pcsAgg(rows,pid,fy,c,key,den),a0:pcsAgg(rows,pid,fy-1,c,key,den),nc:c.length}};
+ const mE=metric('p-1','electricity','p1'),mG=metric('p-1','gas','forg'),mG1=metric('p-1','gas','p1'),m2=metric('p-2','electricity','p2');
+ const cmpL=m=>m.nc?`vs FY${fy-1} (${m.nc} bln sama)`:'';
+ const cP=upto.filter(m=>prodAt(rows,fy,m)&&Number.isFinite(prodAt(rows,fy,m).p1)),cPc=cP.filter(m=>prodAt(rows,fy-1,m)&&Number.isFinite(prodAt(rows,fy-1,m).p1));
+ const sumP=(f,ms,k)=>ms.reduce((a,m)=>a+(prodAt(rows,f,m)?.[k]||0),0);
+ const pcsNow=sumP(fy,cP,'p1'),pc1=sumP(fy,cPc,'p1'),pc0=sumP(fy-1,cPc,'p1');
+ const cards=(s1?kpi('Listrik Plant 1',fmt(mE.A.i,3),'kWh/pcs',`${nf(mE.A.e)} kWh ÷ ${nf(mE.A.q)} pcs`,dBadge(mE.a1.i,mE.a0.i,true,cmpL(mE)))
+  +kpi('Gas Plant 1 · per pcs forging',fmt(mG.A.i,3),'m³/pcs',`${nf(mG.A.e)} m³ ÷ ${nf(mG.A.q)} pcs forging`,dBadge(mG.a1.i,mG.a0.i,true,cmpL(mG)))
+  +kpi('Gas Plant 1 · per pcs total',fmt(mG1.A.i,3),'m³/pcs',`${nf(mG1.A.e)} m³ ÷ ${nf(mG1.A.q)} pcs`,dBadge(mG1.a1.i,mG1.a0.i,true,cmpL(mG1)))
+  +kpi('Produksi Plant 1',nf(pcsNow),'pcs',`${cP.length} bulan tercatat`,dBadge(pc1,pc0,false,cPc.length?`vs FY${fy-1} (${cPc.length} bln sama)`:'')):'')
+  +(s2?kpi('Listrik Plant 2',fmt(m2.A.i,3),'kWh/pcs',m2.A.q?`${nf(m2.A.e)} kWh ÷ ${nf(m2.A.q)} pcs assembly`:'Data produksi Plant 2 mulai Apr 2026'):'');
+ const sE=pcsSeries(rows,'p-1',fy,mo,'electricity','p1'),sE0=pcsSeries(rows,'p-1',fy-1,mo,'electricity','p1'),sG=pcsSeries(rows,'p-1',fy,mo,'gas','forg'),sG0=pcsSeries(rows,'p-1',fy-1,mo,'gas','forg'),s2s=pcsSeries(rows,'p-2',fy,mo,'electricity','p2');
+ const pct=(a,b)=>Number.isFinite(a)&&b>0?(a-b)/b*100:NaN,sgn=v=>v>=0?'naik':'turun';
+ const eC=pcsAgg(rows,'p-1',fy,common('p-1','electricity','p1'),'electricity','p1'),eP=pcsAgg(rows,'p-1',fy-1,common('p-1','electricity','p1'),'electricity','p1');
+ const ins=s1?insights([
+  Number.isFinite(mE.A.i)?`Listrik Plant 1 FY${fy}: <b>${fmt(mE.A.i,3)} kWh/pcs</b>`+(mE.nc&&Number.isFinite(mE.a0.i)?`; ${sgn(mE.a1.i-mE.a0.i)} ${fmt(Math.abs(pct(mE.a1.i,mE.a0.i)),1)}% dari FY${fy-1} (${fmt(mE.a0.i,3)}).`:'.'):'',
+  mE.nc&&eC.q&&eP.q?`Pada ${mE.nc} bulan yang sama, produksi ${sgn(eC.q-eP.q)} ${fmt(Math.abs(pct(eC.q,eP.q)),1)}% sedangkan pemakaian listrik ${sgn(eC.e-eP.e)} ${fmt(Math.abs(pct(eC.e,eP.e)),1)}%. ${eC.i<=eP.i?'Listrik tumbuh lebih lambat dari produksi, jadi intensitas membaik.':'Listrik tumbuh lebih cepat dari produksi, jadi intensitas memburuk.'}`:'',
+  bestWorst(sE,'Listrik per pcs',3,'kWh/pcs'),
+  bestWorst(sG,'Gas per pcs forging',3,'m³/pcs'),
+  mG.nc&&Number.isFinite(mG.a0.i)?`Gas per pcs forging ${sgn(mG.a1.i-mG.a0.i)} ${fmt(Math.abs(pct(mG.a1.i,mG.a0.i)),1)}% dibanding FY${fy-1} (${fmt(mG.a0.i,3)} → ${fmt(mG.a1.i,3)} m³/pcs).`:''
+ ]):'';
+ const chL=(t,sub,ser,dec,unit)=>`<section class="card card-pad">${header(t,sub)}${lineChart(ser,{labels:lab,dec,unit,label:t})}</section>`;
+ const charts=(s1?`<div class="section-space" style="display:grid;grid-template-columns:1fr;gap:18px">${chL('Listrik per Pcs · Plant 1','kWh ÷ total produksi Plant 1 · garis putus-putus = FY'+(fy-1),[{name:'FY'+fy,values:sE,color:COLORS[2]},{name:'FY'+(fy-1),values:sE0,color:GREY,dashed:true}],2,'kWh/pcs')}${chL('Gas per Pcs Forging · Plant 1','m³ PGN ÷ pcs lini Forging',[{name:'FY'+fy,values:sG,color:COLORS[0]},{name:'FY'+(fy-1),values:sG0,color:GREY,dashed:true}],3,'m³/pcs')}</div>
+  <div class="section-space" style="display:grid;grid-template-columns:1fr;gap:18px"><section class="card card-pad">${header('Produksi Plant 1 per Bulan','pcs, semua lini dijumlahkan · batang pudar = FY sebelumnya')}<div class="chart-wrap">${chart([{name:'FY'+fy,values:upto.map(m=>{const r=prodAt(rows,fy,m);return r&&Number.isFinite(r.p1)?r.p1:null}),color:COLORS[1]},{name:'FY'+(fy-1),values:upto.map(m=>{const r=prodAt(rows,fy-1,m);return r&&Number.isFinite(r.p1)?r.p1:null}),color:GREY,dashed:true}],'pcs',{labels:lab,dec:0})}</div></section>
+  <section class="card card-pad">${header('Listrik Plant 1 per Bulan','kWh · batang pudar = FY sebelumnya')}<div class="chart-wrap">${chart([{name:'FY'+fy,values:upto.map(m=>{const v=recVal('p-1',fy,m,'electricity');return Number.isFinite(v)?v:null}),color:COLORS[2]},{name:'FY'+(fy-1),values:upto.map(m=>{const v=recVal('p-1',fy-1,m,'electricity');return Number.isFinite(v)?v:null}),color:GREY,dashed:true}],'kWh',{labels:lab,dec:0})}</div></section></div>`:'')
+  +(s2?`<div class="section-space">${chL('Listrik per Pcs · Plant 2','kWh ÷ pcs Assembly Line · data produksi mulai Apr 2026 (listrik mencakup seluruh Plant 2)',[{name:'FY'+fy,values:s2s,color:COLORS[1]}],2,'kWh/pcs')}</div>`:'');
+ const lines=[['Casting','cast'],['Machining Forging','mfg'],['Forging','forg'],['Finishing','fin'],['Total Plant 1','p1']];
+ const lineTable=s1?`<section class="card card-pad section-space">${header('Produksi per Lini','Plant 1 · pcs FY'+fy+' s.d. bulan terpilih, dibanding FY'+(fy-1)+' pada bulan yang sama')}<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Lini</th><th>FY${fy} (pcs)</th><th>Porsi</th><th>FY${fy-1}, bulan sama (pcs)</th><th>Perubahan</th></tr></thead><tbody>${lines.map(([nm,k])=>{const c=sumP(fy,cPc,k),p=sumP(fy-1,cPc,k),t=sumP(fy,cP,k),tt=sumP(fy,cP,'p1');return `<tr${k==='p1'?' style="font-weight:700"':''}><td>${nm}</td><td>${nf(t)}</td><td>${k==='p1'?'':fmt(dv(t,tt)*100,1)+'%'}</td><td>${cPc.length?nf(p):'—'}</td><td>${cPc.length&&p?dBadge(c,p,false,''):'—'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
+ const fys=[...new Set(rows.map(r=>r.fy))].sort((a,b)=>b-a);
+ const fyTable=s1?`<section class="card card-pad section-space">${header('Perbandingan Tahun Fiskal','Plant 1 · bulan 1 sampai '+mo+' tiap tahun fiskal; hanya bulan yang punya data produksi dan energi')}<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Tahun fiskal</th><th>Bulan</th><th>Produksi (pcs)</th><th>Listrik (kWh)</th><th>kWh/pcs</th><th>Gas (m³)</th><th>m³/pcs forging</th><th>m³/pcs total</th></tr></thead><tbody>${fys.map(y=>{const e=pcsAgg(rows,'p-1',y,upto,'electricity','p1'),g=pcsAgg(rows,'p-1',y,upto,'gas','forg'),g1=pcsAgg(rows,'p-1',y,upto,'gas','p1');if(!e.n&&!g.n)return '';return `<tr${y===fy?' style="background:#f1f8f4;font-weight:600"':''}><td>FY${y}</td><td>${e.n}${e.n<mo?' <small style="color:#94a59c">(sebagian)</small>':''}</td><td>${nf(e.q)}</td><td>${nf(e.e)}</td><td><b>${fmt(e.i,3)}</b></td><td>${nf(g.e)}</td><td><b>${fmt(g.i,3)}</b></td><td>${fmt(g1.i,3)}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
+ const eV=upto.map(m=>pcsOk(rows,'p-1',fy,m,'electricity','p1')?recVal('p-1',fy,m,'electricity')/prodAt(rows,fy,m).p1:NaN).filter(Number.isFinite),lo=Math.min(...eV),hi=Math.max(...eV);
  const f=v=>Number.isFinite(v)?fmt(v,3):'—',q=v=>Number.isFinite(v)?nf(v):'—';
- const tr=cur.map(r=>{const e1=recVal('p-1',r.fy,r.idx,'electricity'),g1=recVal('p-1',r.fy,r.idx,'gas'),e2=recVal('p-2',r.fy,r.idx,'electricity');return `<tr><td style="white-space:nowrap">${h(r.period)}</td>${s1?`<td>${q(r.p1)}</td><td>${q(r.forg)}</td><td>${q(e1)}</td><td><b>${f(e1/r.p1)}</b></td><td>${q(g1)}</td><td><b>${f(g1/r.forg)}</b></td>`:''}${s2?`<td>${q(r.p2)}</td><td>${q(e2)}</td><td><b>${f(e2/r.p2)}</b></td>`:''}</tr>`}).join('');
- return `${intro}<div class="metric-compact">${cards}</div>${charts}
- <section class="card card-pad section-space">${header('Rincian per Bulan','Energi dari tab Monitoring, produksi dari tab Produksi')}${cur.length?`<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Periode</th>${s1?'<th>Produksi P1 (pcs)</th><th>Forging (pcs)</th><th>Listrik P1 (kWh)</th><th>kWh/pcs</th><th>Gas P1 (m³)</th><th>m³/pcs forging</th>':''}${s2?'<th>Assembly P2 (pcs)</th><th>Listrik P2 (kWh)</th><th>kWh/pcs</th>':''}</tr></thead><tbody>${tr}</tbody></table></div>`:empty('Belum ada data produksi untuk tahun fiskal ini')}</section>
+ const cur=rows.filter(r=>r.fy===fy&&r.idx<=mo).reverse();
+ const tr=cur.map(r=>{const e1=recVal('p-1',r.fy,r.idx,'electricity'),g1=recVal('p-1',r.fy,r.idx,'gas'),e2=recVal('p-2',r.fy,r.idx,'electricity'),ke=e1/r.p1;return `<tr><td style="white-space:nowrap"><b>${h(r.period)}</b></td>${s1?`<td>${q(r.p1)}</td><td>${q(r.forg)}</td><td>${q(e1)}</td><td style="${shade(ke,lo,hi)}"><b>${f(ke)}</b></td><td>${q(g1)}</td><td><b>${f(g1/r.forg)}</b></td><td>${f(g1/r.p1)}</td>`:''}${s2?`<td>${q(r.p2)}</td><td>${q(e2)}</td><td><b>${f(e2/r.p2)}</b></td>`:''}</tr>`}).join('');
+ return `${intro}<div class="metric-compact">${cards}</div>${ins}${charts}${lineTable}${fyTable}
+ <section class="card card-pad section-space">${header('Rincian per Bulan','Hijau = kWh/pcs Plant 1 terendah, merah = tertinggi · energi dari tab Monitoring, produksi dari tab Produksi')}${cur.length?`<div class="table-shell" style="margin-top:15px"><table><thead><tr><th>Periode</th>${s1?'<th>Produksi P1 (pcs)</th><th>Forging (pcs)</th><th>Listrik P1 (kWh)</th><th>kWh/pcs</th><th>Gas P1 (m³)</th><th>m³/pcs forging</th><th>m³/pcs total</th>':''}${s2?'<th>Assembly P2 (pcs)</th><th>Listrik P2 (kWh)</th><th>kWh/pcs</th>':''}</tr></thead><tbody>${tr}</tbody></table></div>`:empty('Belum ada data produksi untuk tahun fiskal ini')}</section>
  <div class="notice">Catatan: "Total produksi Plant 1" dijumlahkan dari semua lini (casting, machining forging, forging, finishing), sehingga satu part yang melewati beberapa proses terhitung beberapa kali. Angka ini cocok untuk melihat tren, bukan untuk energi per unit barang jadi. Produksi sebelum Des 2023 belum ada. Untuk Plant 2 baru lini Assembly yang tercatat (mulai Apr 2026), sedangkan listriknya mencakup seluruh Plant 2 termasuk machining, jadi kWh/pcs Plant 2 masih terlalu tinggi. Akan lebih akurat setelah data PPIC (berat dan definisi output akhir) tersedia.</div>`;
 }
 function pageEnter(p){if(p==='pengajuan'&&KZ_MINE===null)loadMine();if(p==='persetujuan')loadAllKz();if(p==='akun')loadUsers()}
