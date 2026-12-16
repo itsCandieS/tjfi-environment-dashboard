@@ -4638,7 +4638,7 @@ function dBadge(c,p,lowerGood=true,label){
  const bg=neutral?'#eef1f5':good?'#e3f4e8':'#fde8e8',fg=neutral?'#556':good?'#1e7a3c':'#b42318';
  return `<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${bg};color:${fg}">${neutral?'≈':d>0?'▲':'▼'} ${fmt(Math.abs(d),1)}% ${h(label||'')}</span>`;
 }
-function kpi(l,v,u,sub='',badge=''){return `<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div>${badge?`<div style="margin-top:6px">${badge}</div>`:''}${sub?`<div class="card-note" style="margin-top:6px">${sub}</div>`:''}</div>`}
+function gkpi(l,v,u,sub='',badge=''){return `<div class="card"><div class="label">${l}</div><div class="value">${v}<span class="unit">${u}</span></div>${badge?`<div style="margin-top:6px">${badge}</div>`:''}${sub?`<div class="card-note" style="margin-top:6px">${sub}</div>`:''}</div>`}
 function insights(items){items=items.filter(Boolean);return items.length?`<div class="notice" style="background:#eef6f1;border-color:#cfe3d7;color:#25473a"><b>Ringkasan otomatis</b><ul style="margin:6px 0 0 18px;padding:0;line-height:1.6">${items.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
 function bestWorst(vals,name,dec,unit){
  const a=vals.map((v,i)=>({v,i})).filter(x=>Number.isFinite(x.v));if(a.length<2)return '';
@@ -4677,11 +4677,11 @@ function gas(){
  const sT=gasSeries(rows,fy,mo,r=>dv(r.fm+r.hm,r.ft+r.ht)),sF=gasSeries(rows,fy,mo,r=>dv(r.fm,r.ft)),sH=gasSeries(rows,fy,mo,r=>dv(r.hm,r.ht)),sP=gasSeries(rows,fy-1,mo,r=>dv(r.fm+r.hm,r.ft+r.ht));
  const last=cur[cur.length-1],prevRow=rows[rows.indexOf(last)-1];
  const lastI=dv(last.fm+last.hm,last.ft+last.ht),prevI=prevRow?dv(prevRow.fm+prevRow.hm,prevRow.ft+prevRow.ht):NaN;
- const cards=kpi('Intensitas total',fmt(A.iT,1),'m³/ton',`${nf(A.fm+A.hm)} m³ ÷ ${nf(A.ft+A.ht)} ton`,dBadge(A1.iT,A0.iT,true,cmp))
-  +kpi('Forging',fmt(A.iF,1),'m³/ton',`${nf(A.fm)} m³ · ${nf(A.ft)} ton`,dBadge(A1.iF,A0.iF,true,cmp))
-  +kpi('Heat Treatment',fmt(A.iH,1),'m³/ton',`${nf(A.hm)} m³ · ${nf(A.ht)} ton`,dBadge(A1.iH,A0.iH,true,cmp))
-  +kpi('Biaya gas',nf(A.rp/1e6,1),'juta Rp',`Rp ${nf(A.rpm)} / m³ · Rp ${nf(A.rpt)} / ton`,dBadge(A1.rp,A0.rp,true,cmp))
-  +kpi('Gas PGN',nf(A.pgn),'m³',`Bulan ${h(last.period)}: ${fmt(lastI,1)} m³/ton`,Number.isFinite(prevI)?dBadge(lastI,prevI,true,'vs bulan lalu'):'');
+ const cards=gkpi('Intensitas total',fmt(A.iT,1),'m³/ton',`${nf(A.fm+A.hm)} m³ ÷ ${nf(A.ft+A.ht)} ton`,dBadge(A1.iT,A0.iT,true,cmp))
+  +gkpi('Forging',fmt(A.iF,1),'m³/ton',`${nf(A.fm)} m³ · ${nf(A.ft)} ton`,dBadge(A1.iF,A0.iF,true,cmp))
+  +gkpi('Heat Treatment',fmt(A.iH,1),'m³/ton',`${nf(A.hm)} m³ · ${nf(A.ht)} ton`,dBadge(A1.iH,A0.iH,true,cmp))
+  +gkpi('Biaya gas',nf(A.rp/1e6,1),'juta Rp',`Rp ${nf(A.rpm)} / m³ · Rp ${nf(A.rpt)} / ton`,dBadge(A1.rp,A0.rp,true,cmp))
+  +gkpi('Gas PGN',nf(A.pgn),'m³',`Bulan ${h(last.period)}: ${fmt(lastI,1)} m³/ton`,Number.isFinite(prevI)?dBadge(lastI,prevI,true,'vs bulan lalu'):'');
  const ins=insights([
   `Intensitas gas total FY${fy} (${cur.length} bulan) <b>${fmt(A.iT,1)} m³/ton</b>`+(common.length&&Number.isFinite(A0.iT)?`, ${A1.iT<=A0.iT?'lebih hemat':'lebih boros'} <b>${fmt(Math.abs(A1.iT-A0.iT),1)} m³/ton</b> dibanding FY${fy-1} pada bulan yang sama (${fmt(A0.iT,1)}).`:'.'),
   bestWorst(sT,'Intensitas total',1,'m³/ton'),
@@ -4737,11 +4737,11 @@ function pcs(){
  const cP=upto.filter(m=>prodAt(rows,fy,m)&&Number.isFinite(prodAt(rows,fy,m).p1)),cPc=cP.filter(m=>prodAt(rows,fy-1,m)&&Number.isFinite(prodAt(rows,fy-1,m).p1));
  const sumP=(f,ms,k)=>ms.reduce((a,m)=>a+(prodAt(rows,f,m)?.[k]||0),0);
  const pcsNow=sumP(fy,cP,'p1'),pc1=sumP(fy,cPc,'p1'),pc0=sumP(fy-1,cPc,'p1');
- const cards=(s1?kpi('Listrik Plant 1',fmt(mE.A.i,3),'kWh/pcs',`${nf(mE.A.e)} kWh ÷ ${nf(mE.A.q)} pcs`,dBadge(mE.a1.i,mE.a0.i,true,cmpL(mE)))
-  +kpi('Gas Plant 1 · per pcs forging',fmt(mG.A.i,3),'m³/pcs',`${nf(mG.A.e)} m³ ÷ ${nf(mG.A.q)} pcs forging`,dBadge(mG.a1.i,mG.a0.i,true,cmpL(mG)))
-  +kpi('Gas Plant 1 · per pcs total',fmt(mG1.A.i,3),'m³/pcs',`${nf(mG1.A.e)} m³ ÷ ${nf(mG1.A.q)} pcs`,dBadge(mG1.a1.i,mG1.a0.i,true,cmpL(mG1)))
-  +kpi('Produksi Plant 1',nf(pcsNow),'pcs',`${cP.length} bulan tercatat`,dBadge(pc1,pc0,false,cPc.length?`vs FY${fy-1} (${cPc.length} bln sama)`:'')):'')
-  +(s2?kpi('Listrik Plant 2',fmt(m2.A.i,3),'kWh/pcs',m2.A.q?`${nf(m2.A.e)} kWh ÷ ${nf(m2.A.q)} pcs assembly`:'Data produksi Plant 2 mulai Apr 2026'):'');
+ const cards=(s1?gkpi('Listrik Plant 1',fmt(mE.A.i,3),'kWh/pcs',`${nf(mE.A.e)} kWh ÷ ${nf(mE.A.q)} pcs`,dBadge(mE.a1.i,mE.a0.i,true,cmpL(mE)))
+  +gkpi('Gas Plant 1 · per pcs forging',fmt(mG.A.i,3),'m³/pcs',`${nf(mG.A.e)} m³ ÷ ${nf(mG.A.q)} pcs forging`,dBadge(mG.a1.i,mG.a0.i,true,cmpL(mG)))
+  +gkpi('Gas Plant 1 · per pcs total',fmt(mG1.A.i,3),'m³/pcs',`${nf(mG1.A.e)} m³ ÷ ${nf(mG1.A.q)} pcs`,dBadge(mG1.a1.i,mG1.a0.i,true,cmpL(mG1)))
+  +gkpi('Produksi Plant 1',nf(pcsNow),'pcs',`${cP.length} bulan tercatat`,dBadge(pc1,pc0,false,cPc.length?`vs FY${fy-1} (${cPc.length} bln sama)`:'')):'')
+  +(s2?gkpi('Listrik Plant 2',fmt(m2.A.i,3),'kWh/pcs',m2.A.q?`${nf(m2.A.e)} kWh ÷ ${nf(m2.A.q)} pcs assembly`:'Data produksi Plant 2 mulai Apr 2026'):'');
  const sE=pcsSeries(rows,'p-1',fy,mo,'electricity','p1'),sE0=pcsSeries(rows,'p-1',fy-1,mo,'electricity','p1'),sG=pcsSeries(rows,'p-1',fy,mo,'gas','forg'),sG0=pcsSeries(rows,'p-1',fy-1,mo,'gas','forg'),s2s=pcsSeries(rows,'p-2',fy,mo,'electricity','p2');
  const pct=(a,b)=>Number.isFinite(a)&&b>0?(a-b)/b*100:NaN,sgn=v=>v>=0?'naik':'turun';
  const eC=pcsAgg(rows,'p-1',fy,common('p-1','electricity','p1'),'electricity','p1'),eP=pcsAgg(rows,'p-1',fy-1,common('p-1','electricity','p1'),'electricity','p1');
