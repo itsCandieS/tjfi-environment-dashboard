@@ -4718,7 +4718,8 @@ function prodRows(){
  for(const r of (LAST&&LAST.prod)||[]){
   const m=String(r.period||'').match(/^(\d{4})-(\d{2})/);if(!m)continue;
   const cal=+m[2],idx=cal>=4?cal-3:cal+9,fy=Math.round(NUM(r.fiscal_year))||(cal>=4?+m[1]:+m[1]-1);
-  out.push({fy,idx,period:r.period,p1:z(r.total_p1),forg:z(r.forging),cast:z(r.casting),mfg:z(r.machining_forging),fin:z(r.finishing),p2:z(r.total_p2)});
+  const full=[r.casting,r.machining_forging,r.forging,r.finishing].every(v=>NUM(v)>0); // bulan dengan lini kosong dianggap belum lengkap
+  out.push({fy,idx,period:r.period,p1:full?z(r.total_p1):NaN,forg:z(r.forging),cast:z(r.casting),mfg:z(r.machining_forging),fin:z(r.finishing),p2:z(r.total_p2)});
  }
  return out;
 }
